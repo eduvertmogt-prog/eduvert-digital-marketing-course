@@ -1,5 +1,11 @@
 # Database — Neon + Drizzle foundation
 
+> **Since the EduVert CRM (Nov 2026).** Staff work enquiries in the EduVert CRM, not on this site. The site's `/admin`
+> screens and APIs are removed. New enquiries are saved only in `crm_outbox` (the full enquiry as sent to the CRM, kept
+> after sending, as this site's copy) and delivered from there. Batches, the intake banner and live-class sessions are
+> read from the CRM's schedule (`lib/crm-schedule.ts`). The tables below are kept with their existing data and are no
+> longer written to.
+
 > Read this first if you are an AI agent or a human touching anything
 > database-shaped in this repo. It records WHY the schema looks the way
 > it does, not just what it is. Code is in `db/`, migrations in

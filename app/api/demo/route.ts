@@ -2,8 +2,8 @@ import { neon } from "@neondatabase/serverless"
 import { createDb, resolveConnectionString } from "@/db/client"
 import { cleanAttribution, crmTargetFromEnv, drainOutbox, submissionIdFrom, type OutboxSql } from "@/lib/crm-outbox"
 import { isLiveClassId } from "@/components/live-class-model"
+import { readSchedule } from "@/lib/crm-schedule"
 import {
-  LiveClassUnavailableError,
   ValidationError,
   createDemoEnquiry,
   demoIntents,
@@ -17,7 +17,9 @@ import {
 } from "@/db/demo-enquiries"
 
 /**
- * POST /api/demo stores booking, callback, course and admission requests in Neon.
+ * POST /api/demo saves booking, callback, course and admission requests (this site's copy, in Neon) and sends them to the
+ * EduVert CRM. A live-class booking is checked against the CRM's schedule first; if the CRM cannot be reached the
+ * booking is still saved, and the CRM flags it for a call if the session turns out to be full or gone.
  *
  * Production note: this route reads DATABASE_URL from the server
  * environment. Locally that is .env; on Cloudflare it must be exposed
@@ -33,6 +35,14 @@ export async function POST(request: Request) {
 
   const input = parseBody(body)
   if (!input) return bad("Please check the form and try again.")
+
+  if (input.liveClassSessionId) {
+    const schedule = await readSchedule()
+    const session = schedule?.liveClasses.find(item => item.id === input.liveClassSessionId)
+    if (schedule && (!session || session.full)) {
+      return Response.json({ ok: false, error: "This session is no longer available. Refresh the live class list and choose another session." }, { status: 409 })
+    }
+  }
 
   try {
     const connection = resolveConnectionString()
@@ -50,8 +60,7 @@ export async function POST(request: Request) {
     return Response.json({ ok: true, submissionId: saved.submissionId })
   } catch (error) {
     if (error instanceof ValidationError) return bad(error.message)
-    if (error instanceof LiveClassUnavailableError) return Response.json({ ok: false, error: error.message }, { status: 409 })
-    console.error("demo enquiry failed", error)
+    console.error("demo enquiry failed", error instanceof Error ? error.name : "Unknown error")
     return Response.json(
       { ok: false, error: "Something went wrong saving your request. Please try again." },
       { status: 500 },

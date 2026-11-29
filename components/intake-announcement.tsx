@@ -1,16 +1,15 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { fallbackIntake, intakeHasClosed, intakeMessage, type IntakeWording, type PublicIntake } from "@/components/intake-model"
+import { intakeHasClosed, intakeMessage, type IntakeWording, type PublicIntake } from "@/components/intake-model"
 
-/** The admin intake wins when enabled; otherwise the client's fixed intake shows until it closes. */
-function withFallback(intake: PublicIntake | null) {
-  if (intake) return intake
-  return intakeHasClosed(fallbackIntake.closesOn) ? null : fallbackIntake
+/** Only what the CRM's batches support: a real close date and counted seats. Nothing is shown otherwise. */
+function current(intake: PublicIntake | null) {
+  return intake && intake.seatsRemaining > 0 && !intakeHasClosed(intake.closesOn) ? intake : null
 }
 
 export function IntakeAnnouncement({ wording = "default" }: { wording?: IntakeWording }) {
-  const [intake, setIntake] = useState<PublicIntake | null>(() => withFallback(null))
+  const [intake, setIntake] = useState<PublicIntake | null>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -18,7 +17,7 @@ export function IntakeAnnouncement({ wording = "default" }: { wording?: IntakeWo
       .then(async response => {
         if (!response.ok) return
         const data: { intake: PublicIntake | null } = await response.json()
-        if (!controller.signal.aborted) setIntake(withFallback(data.intake))
+        if (!controller.signal.aborted) setIntake(current(data.intake))
       })
       .catch(() => { /* Booking remains available when the announcement cannot load. */ })
     return () => controller.abort()

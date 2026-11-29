@@ -1,6 +1,6 @@
 import { neon } from "@neondatabase/serverless"
 import { createDb, resolveConnectionString } from "@/db/client"
-import { crmTargetFromEnv, drainOutbox, type OutboxSql } from "@/lib/crm-outbox"
+import { crmTargetFromEnv, drainOutbox, reportQueueStatus, type OutboxSql } from "@/lib/crm-outbox"
 
 /**
  * Sends enquiries still waiting for the CRM. Called on a schedule (every few minutes) with
@@ -13,11 +13,11 @@ export async function POST(request: Request) {
   const connection = resolveConnectionString()
   createDb(connection) // applies the local test endpoint, when set
   const outbox: OutboxSql = (text, params = []) => neon(connection).query(text, params) as Promise<Record<string, unknown>[]>
-  const result = await drainOutbox(outbox, crmTargetFromEnv("dm", process.env), { limit: 25 })
-  const [waiting] = await outbox(
-    `select count(*) filter (where status = 'pending')::int as pending, count(*) filter (where status = 'rejected')::int as rejected from crm_outbox`,
-  )
-  return Response.json({ ...result, pending: waiting?.pending ?? 0, rejected: waiting?.rejected ?? 0 })
+  const target = crmTargetFromEnv("dm", process.env)
+  const result = await drainOutbox(outbox, target, { limit: 25 })
+  // After every drain the CRM is told how the queue looks, so staff see an enquiry that is stuck.
+  const queue = await reportQueueStatus(outbox, target)
+  return Response.json({ ...result, pending: queue.pending, rejected: queue.rejected, oldestPendingAt: queue.oldestPendingAt, reported: queue.reported })
 }
 
 function sameText(a: string, b: string): boolean {

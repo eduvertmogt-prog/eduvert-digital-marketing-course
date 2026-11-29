@@ -1,21 +1,15 @@
-import { eq, sql } from "drizzle-orm"
+import { eq } from "drizzle-orm"
 import type { Db } from "@/db/client"
-import { createLiveClassEnquiry } from "@/db/live-classes"
 import { crmOutbox } from "@/db/schema/crm-outbox"
 import { crmPayload } from "@/lib/enquiry-crm"
-import { enquiries } from "@/db/schema/enquiries"
-import { enquiryCourseInterests } from "@/db/schema/enquiry-course-interests"
-import type { EnquiryType } from "@/db/schema/enums"
-import { persons } from "@/db/schema/persons"
 
 /**
- * The write path behind POST /api/demo — kept as a plain function (not
- * inside the route) so it can be exercised against live Neon from a
- * throwaway probe without booting the server. See docs/DATABASE.md.
+ * The write path behind POST /api/demo. Each enquiry is saved once, in this site's own copy (`crm_outbox`: the full
+ * enquiry as sent to the EduVert CRM, kept after it is sent), then delivered to the CRM, which is where staff work it.
+ * The copy exists so nothing is lost while the CRM is unreachable; it is not a second staff CRM. The same submission ID
+ * twice (a double click, or the browser retrying after a lost reply) is saved once.
  *
- * Person matching (so one human is never two rows):
- * 1. case-insensitive email match, 2. exact phone match, 3. create.
- * A repeat enquirer gets a NEW enquiry each time but keeps ONE person.
+ * Earlier enquiries stay in the old tables (persons, enquiries) untouched; nothing new is written there.
  */
 
 export const demoIntents = ["free_demo", "counsellor_callback", "course_enquiry", "admission_request"] as const
@@ -68,10 +62,13 @@ export function normalizeName(raw: string): string {
   return raw.trim().replace(/\s+/g, " ")
 }
 
+/** What the visitor saw next to the form: the details are used to respond to the enquiry (not marketing consent). */
+export const CONSENT_TEXT_VERSION = "respond-only-v1"
+
 export async function createDemoEnquiry(
   db: Db,
   input: DemoEnquiryInput,
-): Promise<{ enquiryId: string; personId: string; submissionId: string; duplicate: boolean }> {
+): Promise<{ submissionId: string; duplicate: boolean }> {
   const fullName = normalizeName(input.fullName)
   const email = input.email.trim().toLowerCase()
   const phone = normalizePhone(input.phone)
@@ -82,114 +79,33 @@ export async function createDemoEnquiry(
   const submissionId = input.submissionId ?? crypto.randomUUID()
   const attribution = { ...(input.attribution ?? {}) }
   if (!attribution.page_url && input.originPage) attribution.page_url = input.originPage.slice(0, 500)
-
-  // The same submission again (a double click, or the browser retrying after a lost reply): answer with the original.
-  const already = await db.query.enquiries.findFirst({ where: eq(enquiries.submissionId, submissionId) })
-  if (already) return { enquiryId: already.id, personId: already.personId, submissionId, duplicate: true }
-
-  const intent: EnquiryType = input.intent
-  const preferredTime = input.preferredTime ?? null
   const courseSlug = input.courseSlug?.trim() || undefined
   const courseLabel = input.courseLabel?.trim() || undefined
 
-  const byEmail = await db.query.persons.findFirst({
-    where: eq(sql`lower(${persons.email})`, email),
-  })
-  const person =
-    byEmail ??
-    (await db.query.persons.findFirst({ where: eq(persons.phone, phone) }))
-
-  let personId: string
-  if (person) {
-    personId = person.id
-    await db
-      .update(persons)
-      .set({
-        fullName,
-        email,
-        phone,
-        marketingConsent: true,
-        consentAt: new Date(),
-        consentSource: input.originForm ?? "demo-dialog",
-        updatedAt: new Date(),
-      })
-      .where(eq(persons.id, personId))
-  } else {
-    const [created] = await db
-      .insert(persons)
-      .values({
-        fullName,
-        email,
-        phone,
-        marketingConsent: true,
-        consentAt: new Date(),
-        consentSource: input.originForm ?? "demo-dialog",
-      })
-      .returning({ id: persons.id })
-    personId = created.id
-  }
-
-  const enquiryId = crypto.randomUUID()
-  const payload = crmPayload({
-    submissionId,
-    originForm: input.originForm ?? "demo-dialog v1",
-    intent,
-    submittedAt: new Date().toISOString(),
-    fullName,
-    email,
-    phone,
-    courseSlug: input.liveClassSessionId ? "digital-marketing" : courseSlug,
-    courseLabel: input.liveClassSessionId ? "Professional Digital Marketing Program with AI" : courseLabel,
-    preferredTime,
-    message: input.message,
-    liveClassSessionId: input.liveClassSessionId,
-    attribution,
-  })
-  if (input.liveClassSessionId) {
-    const booked = await createLiveClassEnquiry(db, input.liveClassSessionId, personId, enquiryId, { submissionId, payload, attribution })
-    if (!booked) throw new LiveClassUnavailableError("This session is no longer available. Refresh the live class list and choose another session.")
-    return { enquiryId: booked, personId, submissionId, duplicate: false }
-  }
-
-  const createEnquiry = db
-    .insert(enquiries)
-    .values({
-      id: enquiryId,
-      personId,
-      type: intent,
-      preferredTime,
-      originPage: input.originPage?.slice(0, 200) ?? null,
-      originForm: input.originForm ?? "demo-dialog v1",
-      message: input.message ?? null,
+  const payload = {
+    ...crmPayload({
       submissionId,
+      originForm: input.originForm ?? "demo-dialog v1",
+      intent: input.intent,
+      submittedAt: new Date().toISOString(),
+      fullName,
+      email,
+      phone,
+      courseSlug: input.liveClassSessionId ? "digital-marketing" : courseSlug,
+      courseLabel: input.liveClassSessionId ? "Professional Digital Marketing Program" : courseLabel,
+      preferredTime: input.preferredTime ?? null,
+      message: input.message,
+      liveClassSessionId: input.liveClassSessionId,
       attribution,
-    })
-  // The enquiry and its CRM outbox row are one transaction: an enquiry is never saved without being queued.
-  const queue = db.insert(crmOutbox).values({ submissionId, payload }).onConflictDoNothing()
-
-  try {
-    if (courseSlug) {
-      await db.batch([
-        createEnquiry,
-        db.insert(enquiryCourseInterests).values({
-          enquiryId,
-          courseSlug,
-          courseLabel: courseLabel ?? courseSlug,
-        }),
-        queue,
-      ])
-    } else {
-      await db.batch([createEnquiry, queue])
-    }
-  } catch (error) {
-    // Two copies of the same submission at once: the other one was saved first.
-    const saved = await db.query.enquiries.findFirst({ where: eq(enquiries.submissionId, submissionId) })
-    if (saved) return { enquiryId: saved.id, personId: saved.personId, submissionId, duplicate: true }
-    throw error
+    }),
+    consent: { given: true, textVersion: CONSENT_TEXT_VERSION },
   }
 
-  return { enquiryId, personId, submissionId, duplicate: false }
+  const saved = await db.insert(crmOutbox).values({ submissionId, payload }).onConflictDoNothing().returning({ submissionId: crmOutbox.submissionId })
+  if (saved.length) return { submissionId, duplicate: false }
+  const already = await db.query.crmOutbox.findFirst({ where: eq(crmOutbox.submissionId, submissionId) })
+  if (already) return { submissionId, duplicate: true }
+  throw new Error("The enquiry could not be saved.")
 }
 
 export class ValidationError extends Error {}
-export class LiveClassUnavailableError extends Error {}

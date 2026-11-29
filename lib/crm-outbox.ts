@@ -13,6 +13,7 @@
 export type OutboxSql = (text: string, params?: unknown[]) => Promise<Record<string, unknown>[]>;
 export type CrmTarget = { url: string; site: "dm" | "sa"; secret: string };
 export type SendResult = { kind: "sent" | "retry" | "rejected"; status: number | null; outcome: string; reference?: string };
+export type QueueReport = { pending: number; oldestPendingAt: string | null; rejected: number; lastError: string | null; reported: boolean };
 export type DrainResult = { sent: number; retried: number; rejected: number };
 
 /** Waits after the 1st, 2nd, ... failed attempt. After the last, every 6 hours until it goes through. */
@@ -38,8 +39,10 @@ export async function signBody(secret: string, timestamp: string, body: string):
 }
 
 /**
- * One signed attempt. 200/201: accepted (new, or already received). 400/413/422: the CRM will never accept this body,
- * so retrying is pointless and a person must look. Anything else, including no answer: try again later.
+ * One signed attempt. 200/201: accepted (new, or already received). 202: received but held by the CRM for a manager to
+ * correct (it is in the CRM's "Needs correction" queue, so it is delivered and never resent). 400/413/422: the CRM will
+ * never accept this body, so retrying is pointless and a person must look. Anything else, including no answer: try
+ * again later.
  */
 export async function sendToCrm(
   target: CrmTarget,
@@ -69,7 +72,7 @@ export async function sendToCrm(
   }
   const reply = (await response.json().catch(() => null)) as { outcome?: string; reference?: string; field?: string } | null;
   const outcome = [reply?.outcome ?? `http_${response.status}`, reply?.field].filter(Boolean).join(":").slice(0, 120);
-  if (response.status === 200 || response.status === 201) return { kind: "sent", status: response.status, outcome, reference: reply?.reference };
+  if (response.status === 200 || response.status === 201 || response.status === 202) return { kind: "sent", status: response.status, outcome, reference: reply?.reference };
   if (response.status === 400 || response.status === 413 || response.status === 422) return { kind: "rejected", status: response.status, outcome };
   return { kind: "retry", status: response.status, outcome };
 }
@@ -145,4 +148,45 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** The browser's submission ID when it is a UUID, otherwise a fresh one (an old page without the new script). */
 export function submissionIdFrom(raw: unknown): string {
   return typeof raw === "string" && UUID.test(raw.trim()) ? raw.trim().toLowerCase() : crypto.randomUUID();
+}
+
+/** The queue-status endpoint sits next to the submissions endpoint: …/api/intake/v1/queue-status. */
+export function queueStatusUrl(intakeUrl: string): string {
+  return intakeUrl.replace(/\/submissions\/?$/, "/queue-status");
+}
+
+/**
+ * Tells the CRM how this site's queue looks: how many enquiries are waiting, since when, how many were refused, and the
+ * last error. The CRM shows staff a warning when one waits too long or when the site stops reporting, so a stuck
+ * enquiry is never retried silently. Best effort: a failed report changes nothing here.
+ */
+export async function reportQueueStatus(
+  sql: OutboxSql,
+  target: CrmTarget | null,
+  options: { fetchImpl?: typeof fetch; timeoutMs?: number } = {},
+): Promise<QueueReport> {
+  const [row] = await sql(
+    `select count(*) filter (where status = 'pending')::int as pending,
+       min(created_at) filter (where status = 'pending') as oldest,
+       count(*) filter (where status = 'rejected')::int as rejected,
+       (select last_error from crm_outbox where status <> 'sent' and last_error is not null order by created_at desc limit 1) as last_error
+     from crm_outbox`,
+  );
+  const oldest = row?.oldest == null ? null : new Date(String(row.oldest)).toISOString();
+  const report: QueueReport = { pending: Number(row?.pending ?? 0), oldestPendingAt: oldest, rejected: Number(row?.rejected ?? 0), lastError: row?.last_error ? String(row.last_error).slice(0, 200) : null, reported: false };
+  if (!target) return report;
+  const body = JSON.stringify({ site: target.site, pending: report.pending, oldestPendingAt: report.oldestPendingAt, rejected: report.rejected, lastError: report.lastError });
+  const timestamp = String(Date.now());
+  try {
+    const response = await (options.fetchImpl ?? fetch)(queueStatusUrl(target.url), {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-eduvert-site": target.site, "x-eduvert-timestamp": timestamp, "x-eduvert-signature": await signBody(target.secret, timestamp, body) },
+      body,
+      signal: AbortSignal.timeout(options.timeoutMs ?? 5000),
+    });
+    report.reported = response.ok;
+  } catch {
+    report.reported = false;
+  }
+  return report;
 }

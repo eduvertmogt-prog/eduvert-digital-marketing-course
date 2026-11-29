@@ -16,9 +16,6 @@ export function intakeHasClosed(closesOn: string, now = Date.now()) {
   return now > Date.parse(`${closesOn}T23:59:59.999+05:30`)
 }
 
-/** Client-supplied intake shown when the admin announcement is switched off. */
-export const fallbackIntake: PublicIntake = { closesOn: "2026-12-05", seatsRemaining: 5 }
-
 export type IntakeWording = "default" | "program" | "demo"
 
 const shortDateFormat = new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", day: "numeric", month: "long" })
