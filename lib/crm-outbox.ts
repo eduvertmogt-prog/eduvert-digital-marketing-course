@@ -1,0 +1,148 @@
+/**
+ * Sends website enquiries to the EduVert CRM without ever losing one.
+ *
+ * The enquiry route saves the enquiry AND an outbox row in one database statement, answers the visitor, and only then
+ * tries to send. Anything not yet accepted by the CRM stays in `crm_outbox` and is retried with backoff by
+ * drainOutbox() (after later enquiries, and from the scheduled drain endpoint). The submission ID travels with every
+ * attempt, so a retry after a lost reply is recognised by the CRM as the same enquiry and never duplicated.
+ *
+ * Self-contained on purpose (Web Crypto and fetch only): it runs in the Cloudflare Worker and in Node tests alike, and
+ * the same file is used by both EduVert websites.
+ */
+
+export type OutboxSql = (text: string, params?: unknown[]) => Promise<Record<string, unknown>[]>;
+export type CrmTarget = { url: string; site: "dm" | "sa"; secret: string };
+export type SendResult = { kind: "sent" | "retry" | "rejected"; status: number | null; outcome: string; reference?: string };
+export type DrainResult = { sent: number; retried: number; rejected: number };
+
+/** Waits after the 1st, 2nd, ... failed attempt. After the last, every 6 hours until it goes through. */
+export const RETRY_DELAYS_SECONDS = [60, 300, 900, 3600, 21600];
+
+export function retryDelaySeconds(attempts: number): number {
+  return RETRY_DELAYS_SECONDS[Math.min(Math.max(attempts, 1), RETRY_DELAYS_SECONDS.length) - 1];
+}
+
+/** The CRM target from the environment, or null while the CRM is not configured (rows then wait, unsent). */
+export function crmTargetFromEnv(site: "dm" | "sa", env: Record<string, string | undefined>): CrmTarget | null {
+  const url = env.CRM_INTAKE_URL?.trim() ?? "";
+  const secret = env.CRM_INTAKE_SECRET?.trim() ?? "";
+  if (!/^https?:\/\//.test(url) || secret.length < 32) return null;
+  return { url, site, secret };
+}
+
+export async function signBody(secret: string, timestamp: string, body: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(`${timestamp}.${body}`));
+  return Array.from(new Uint8Array(signature), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * One signed attempt. 200/201: accepted (new, or already received). 400/413/422: the CRM will never accept this body,
+ * so retrying is pointless and a person must look. Anything else, including no answer: try again later.
+ */
+export async function sendToCrm(
+  target: CrmTarget,
+  payload: Record<string, unknown>,
+  options: { fetchImpl?: typeof fetch; timeoutMs?: number; now?: number } = {},
+): Promise<SendResult> {
+  const body = JSON.stringify(payload);
+  const timestamp = String(options.now ?? Date.now());
+  const signature = await signBody(target.secret, timestamp, body);
+  let response: Response;
+  try {
+    response = await (options.fetchImpl ?? fetch)(target.url, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-eduvert-site": target.site,
+        "x-eduvert-timestamp": timestamp,
+        "x-eduvert-signature": signature,
+        "idempotency-key": String(payload.submissionId),
+      },
+      body,
+      signal: AbortSignal.timeout(options.timeoutMs ?? 8000),
+    });
+  } catch (error) {
+    const name = error instanceof Error ? error.name : "";
+    return { kind: "retry", status: null, outcome: name === "TimeoutError" ? "timeout" : "network" };
+  }
+  const reply = (await response.json().catch(() => null)) as { outcome?: string; reference?: string; field?: string } | null;
+  const outcome = [reply?.outcome ?? `http_${response.status}`, reply?.field].filter(Boolean).join(":").slice(0, 120);
+  if (response.status === 200 || response.status === 201) return { kind: "sent", status: response.status, outcome, reference: reply?.reference };
+  if (response.status === 400 || response.status === 413 || response.status === 422) return { kind: "rejected", status: response.status, outcome };
+  return { kind: "retry", status: response.status, outcome };
+}
+
+/**
+ * Sends due rows (all pending rows whose time has come, oldest first, or one row by submission ID). Each row is leased
+ * for two minutes in the same statement that selects it, so two drains running at once never send the same row; a
+ * drain that dies mid-send leaves the lease to expire and the row is picked up again.
+ */
+export async function drainOutbox(
+  sql: OutboxSql,
+  target: CrmTarget | null,
+  options: { limit?: number; submissionId?: string; fetchImpl?: typeof fetch; timeoutMs?: number } = {},
+): Promise<DrainResult> {
+  const result: DrainResult = { sent: 0, retried: 0, rejected: 0 };
+  if (!target) return result;
+  const rows = await sql(
+    `update crm_outbox set lease_until = now() + interval '2 minutes', attempts = attempts + 1
+     where submission_id in (
+       select submission_id from crm_outbox
+       where status = 'pending' and next_attempt_at <= now() and (lease_until is null or lease_until < now())
+         and ($2::uuid is null or submission_id = $2::uuid)
+       order by created_at
+       limit $1
+       for update skip locked
+     )
+     returning submission_id::text as submission_id, payload, attempts`,
+    [Math.max(1, Math.min(options.limit ?? 10, 50)), options.submissionId ?? null],
+  );
+  for (const row of rows) {
+    const payload = typeof row.payload === "string" ? (JSON.parse(row.payload) as Record<string, unknown>) : (row.payload as Record<string, unknown>);
+    const sent = await sendToCrm(target, payload, { fetchImpl: options.fetchImpl, timeoutMs: options.timeoutMs });
+    if (sent.kind === "sent") {
+      result.sent += 1;
+      await sql(
+        `update crm_outbox set status = 'sent', sent_at = now(), lease_until = null, last_status = $2, last_error = null,
+           crm_outcome = $3, crm_reference = $4 where submission_id = $1::uuid`,
+        [row.submission_id, sent.status, sent.outcome, sent.reference ?? null],
+      );
+    } else if (sent.kind === "rejected") {
+      result.rejected += 1;
+      await sql(
+        `update crm_outbox set status = 'rejected', lease_until = null, last_status = $2, last_error = $3 where submission_id = $1::uuid`,
+        [row.submission_id, sent.status, sent.outcome],
+      );
+    } else {
+      result.retried += 1;
+      await sql(
+        `update crm_outbox set lease_until = null, last_status = $2, last_error = $3,
+           next_attempt_at = now() + make_interval(secs => $4) where submission_id = $1::uuid`,
+        [row.submission_id, sent.status, sent.outcome, retryDelaySeconds(Number(row.attempts))],
+      );
+    }
+  }
+  return result;
+}
+
+/* Attribution sent by the browser: only these keys, each at most 500 characters. */
+export const ATTRIBUTION_KEYS = ["page_url", "referrer", "cta", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "utm_id", "gclid", "gbraid", "wbraid", "fbclid", "fbp", "fbc"] as const;
+
+export function cleanAttribution(raw: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+  for (const key of ATTRIBUTION_KEYS) {
+    const value = (raw as Record<string, unknown>)[key];
+    if (typeof value === "string" && value.trim()) out[key] = value.trim().slice(0, 500);
+  }
+  return out;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The browser's submission ID when it is a UUID, otherwise a fresh one (an old page without the new script). */
+export function submissionIdFrom(raw: unknown): string {
+  return typeof raw === "string" && UUID.test(raw.trim()) ? raw.trim().toLowerCase() : crypto.randomUUID();
+}

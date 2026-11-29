@@ -1,9 +1,12 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useRef, useState, type FormEvent } from "react"
+import { enquiryAttribution } from "@/lib/enquiry-context"
 
 export function ContactForm() {
   const [status, setStatus] = useState<FormStatus>("idle")
+  /** One ID per enquiry: kept across a retry after an error, so the enquiry is saved once; cleared once it is sent. */
+  const submissionRef = useRef<string | null>(null)
   const [error, setError] = useState("")
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -24,10 +27,13 @@ export function ContactForm() {
           message: data.get("message"),
           intent: "free_demo",
           source: "contact-live-class",
+          submissionId: (submissionRef.current ??= crypto.randomUUID()),
+          attribution: enquiryAttribution(),
         }),
       })
       const result = await response.json().catch(() => null) as { ok?: boolean; error?: string } | null
       if (!response.ok || !result?.ok) throw new Error(result?.error || "Unable to send your request. Please try again.")
+      submissionRef.current = null
       form.reset()
       setStatus("sent")
     } catch (error) {

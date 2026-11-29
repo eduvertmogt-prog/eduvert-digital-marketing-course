@@ -64,6 +64,13 @@
       "when": 1795086930856,
       "tag": "0008_live_class_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795969577070,
+      "tag": "0009_crm_outbox",
+      "breakpoints": true
     }
   ]
 }

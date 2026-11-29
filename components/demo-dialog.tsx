@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { demoHref } from "@/components/site-nav"
+import { enquiryAttribution } from "@/lib/enquiry-context"
 import type { DemoIntent, PreferredTime } from "@/db/demo-enquiries"
 
 /**
@@ -80,6 +81,8 @@ function DemoDialog({ request, onClosed }: { request: DemoRequest; onClosed: () 
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [closing, setClosing] = useState(false)
   const [status, setStatus] = useState<FormStatus>("idle")
+  /** One ID per enquiry: kept across a retry after an error, so the enquiry is saved once; cleared once it is sent. */
+  const submissionRef = useRef<string | null>(null)
   const [serverError, setServerError] = useState("")
   const [successName, setSuccessName] = useState("there")
   const closeTimer = useRef<number | null>(null)
@@ -173,11 +176,14 @@ function DemoDialog({ request, onClosed }: { request: DemoRequest; onClosed: () 
                       courseLabel: request.courseLabel,
                       originPage: request.originPage,
                       liveClassSessionId: request.liveClassSessionId,
+                      submissionId: (submissionRef.current ??= crypto.randomUUID()),
+                      attribution: enquiryAttribution(),
                     }),
                   })
                   const payload = (await response.json()) as { ok: boolean; error?: string }
                   if (!payload.ok) throw new Error(payload.error || "Please try again.")
                   setSuccessName(values.fullName.trim().split(/\s+/)[0] ?? "there")
+                  submissionRef.current = null
                   setStatus("success")
                 } catch (error) {
                   setServerError(error instanceof Error ? error.message : "Please try again.")

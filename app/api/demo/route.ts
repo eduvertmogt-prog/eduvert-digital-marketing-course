@@ -1,4 +1,6 @@
+import { neon } from "@neondatabase/serverless"
 import { createDb, resolveConnectionString } from "@/db/client"
+import { cleanAttribution, crmTargetFromEnv, drainOutbox, submissionIdFrom, type OutboxSql } from "@/lib/crm-outbox"
 import { isLiveClassId } from "@/components/live-class-model"
 import {
   LiveClassUnavailableError,
@@ -33,9 +35,19 @@ export async function POST(request: Request) {
   if (!input) return bad("Please check the form and try again.")
 
   try {
-    const db = createDb(resolveConnectionString())
-    await createDemoEnquiry(db, input)
-    return Response.json({ ok: true })
+    const connection = resolveConnectionString()
+    const db = createDb(connection)
+    const saved = await createDemoEnquiry(db, input)
+    // Saved (and queued for the CRM). Try the CRM now, briefly; if it answers, also send a few older waiting enquiries.
+    try {
+      const outbox: OutboxSql = (text, params = []) => neon(connection).query(text, params) as Promise<Record<string, unknown>[]>
+      const target = crmTargetFromEnv("dm", process.env)
+      const now = await drainOutbox(outbox, target, { submissionId: saved.submissionId, limit: 1, timeoutMs: 3000 })
+      if (now.sent) await drainOutbox(outbox, target, { limit: 5, timeoutMs: 3000 })
+    } catch {
+      // The outbox keeps it; the scheduled drain sends it later.
+    }
+    return Response.json({ ok: true, submissionId: saved.submissionId })
   } catch (error) {
     if (error instanceof ValidationError) return bad(error.message)
     if (error instanceof LiveClassUnavailableError) return Response.json({ ok: false, error: error.message }, { status: 409 })
@@ -78,6 +90,8 @@ function parseBody(body: unknown): DemoEnquiryInput | null {
     originForm: isContactBooking ? "contact-live-class v1" : "demo-dialog v1",
     message: isContactBooking && typeof b.message === "string" ? b.message.trim().slice(0, 1000) || undefined : undefined,
     liveClassSessionId,
+    submissionId: submissionIdFrom(b.submissionId),
+    attribution: cleanAttribution(b.attribution),
   }
 }
 

@@ -1,6 +1,8 @@
 import { eq, sql } from "drizzle-orm"
 import type { Db } from "@/db/client"
 import { createLiveClassEnquiry } from "@/db/live-classes"
+import { crmOutbox } from "@/db/schema/crm-outbox"
+import { crmPayload } from "@/lib/enquiry-crm"
 import { enquiries } from "@/db/schema/enquiries"
 import { enquiryCourseInterests } from "@/db/schema/enquiry-course-interests"
 import type { EnquiryType } from "@/db/schema/enums"
@@ -36,6 +38,10 @@ export interface DemoEnquiryInput {
   originForm?: string
   message?: string
   liveClassSessionId?: string
+  /** The browser's ID for this submission: the same ID twice is saved once. Generated here when absent. */
+  submissionId?: string
+  /** Campaign details the visitor arrived with, sent on to the CRM. */
+  attribution?: Record<string, string>
 }
 
 export function isValidEmail(raw: string): boolean {
@@ -65,13 +71,21 @@ export function normalizeName(raw: string): string {
 export async function createDemoEnquiry(
   db: Db,
   input: DemoEnquiryInput,
-): Promise<{ enquiryId: string; personId: string }> {
+): Promise<{ enquiryId: string; personId: string; submissionId: string; duplicate: boolean }> {
   const fullName = normalizeName(input.fullName)
   const email = input.email.trim().toLowerCase()
   const phone = normalizePhone(input.phone)
   if (fullName.length < 2) throw new ValidationError("Please share your name.")
   if (!isValidEmail(email)) throw new ValidationError("That email doesn't look right.")
   if (!phone) throw new ValidationError("Please share a 10-digit mobile number.")
+
+  const submissionId = input.submissionId ?? crypto.randomUUID()
+  const attribution = { ...(input.attribution ?? {}) }
+  if (!attribution.page_url && input.originPage) attribution.page_url = input.originPage.slice(0, 500)
+
+  // The same submission again (a double click, or the browser retrying after a lost reply): answer with the original.
+  const already = await db.query.enquiries.findFirst({ where: eq(enquiries.submissionId, submissionId) })
+  if (already) return { enquiryId: already.id, personId: already.personId, submissionId, duplicate: true }
 
   const intent: EnquiryType = input.intent
   const preferredTime = input.preferredTime ?? null
@@ -116,10 +130,25 @@ export async function createDemoEnquiry(
   }
 
   const enquiryId = crypto.randomUUID()
+  const payload = crmPayload({
+    submissionId,
+    originForm: input.originForm ?? "demo-dialog v1",
+    intent,
+    submittedAt: new Date().toISOString(),
+    fullName,
+    email,
+    phone,
+    courseSlug: input.liveClassSessionId ? "digital-marketing" : courseSlug,
+    courseLabel: input.liveClassSessionId ? "Professional Digital Marketing Program with AI" : courseLabel,
+    preferredTime,
+    message: input.message,
+    liveClassSessionId: input.liveClassSessionId,
+    attribution,
+  })
   if (input.liveClassSessionId) {
-    const booked = await createLiveClassEnquiry(db, input.liveClassSessionId, personId, enquiryId)
+    const booked = await createLiveClassEnquiry(db, input.liveClassSessionId, personId, enquiryId, { submissionId, payload, attribution })
     if (!booked) throw new LiveClassUnavailableError("This session is no longer available. Refresh the live class list and choose another session.")
-    return { enquiryId: booked, personId }
+    return { enquiryId: booked, personId, submissionId, duplicate: false }
   }
 
   const createEnquiry = db
@@ -132,22 +161,34 @@ export async function createDemoEnquiry(
       originPage: input.originPage?.slice(0, 200) ?? null,
       originForm: input.originForm ?? "demo-dialog v1",
       message: input.message ?? null,
+      submissionId,
+      attribution,
     })
+  // The enquiry and its CRM outbox row are one transaction: an enquiry is never saved without being queued.
+  const queue = db.insert(crmOutbox).values({ submissionId, payload }).onConflictDoNothing()
 
-  if (courseSlug) {
-    await db.batch([
-      createEnquiry,
-      db.insert(enquiryCourseInterests).values({
-        enquiryId,
-        courseSlug,
-        courseLabel: courseLabel ?? courseSlug,
-      }),
-    ])
-  } else {
-    await createEnquiry
+  try {
+    if (courseSlug) {
+      await db.batch([
+        createEnquiry,
+        db.insert(enquiryCourseInterests).values({
+          enquiryId,
+          courseSlug,
+          courseLabel: courseLabel ?? courseSlug,
+        }),
+        queue,
+      ])
+    } else {
+      await db.batch([createEnquiry, queue])
+    }
+  } catch (error) {
+    // Two copies of the same submission at once: the other one was saved first.
+    const saved = await db.query.enquiries.findFirst({ where: eq(enquiries.submissionId, submissionId) })
+    if (saved) return { enquiryId: saved.id, personId: saved.personId, submissionId, duplicate: true }
+    throw error
   }
 
-  return { enquiryId, personId }
+  return { enquiryId, personId, submissionId, duplicate: false }
 }
 
 export class ValidationError extends Error {}

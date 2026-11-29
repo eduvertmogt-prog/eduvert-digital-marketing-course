@@ -15,6 +15,13 @@ export default defineConfig({
       ASSETS: bindings.assets(),
       IMAGES: bindings.images(),
       DATABASE_URL: bindings.secret(),
+      // EduVert CRM intake: where enquiries are sent, this site's signing secret, and the token the scheduled drain
+      // must present. With CRM_INTAKE_URL unset, enquiries are still saved and wait in crm_outbox.
+      CRM_INTAKE_URL: bindings.secret(),
+      CRM_INTAKE_SECRET: bindings.secret(),
+      CRM_OUTBOX_DRAIN_TOKEN: bindings.secret(),
+      // Local testing only (a stand-in for Neon in front of a local Postgres). Leave unset when deployed.
+      NEON_FETCH_ENDPOINT: bindings.secret(),
     },
   }),
 });

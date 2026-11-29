@@ -1,4 +1,4 @@
-import { index, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core"
+import { index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core"
 import { enquiryStatus, enquiryType } from "@/db/schema/enums"
 import { liveClassSessions } from "@/db/schema/live-classes"
 import { persons } from "@/db/schema/persons"
@@ -41,6 +41,13 @@ export const enquiries = pgTable(
     originPage: text("origin_page"),
     /** Form/CTA identifier + version, e.g. "contact-form v1". */
     originForm: text("origin_form"),
+    /**
+     * The browser's ID for this submission (one per form submission). The same ID twice is saved once, and it is the ID
+     * the CRM receives. Null for enquiries saved before the CRM outbox existed.
+     */
+    submissionId: uuid("submission_id"),
+    /** Campaign details the visitor arrived with (UTMs, click IDs, referrer, page). */
+    attribution: jsonb("attribution").notNull().default({}),
     /** Owner label until admin login exists; then an admin_users FK. */
     assignedTo: text("assigned_to"),
     /** When the enquiry reached a terminal state (enrolled/closed/spam). */
@@ -54,5 +61,6 @@ export const enquiries = pgTable(
     index("enquiries_type_idx").on(t.type),
     index("enquiries_created_at_idx").on(t.createdAt),
     uniqueIndex("enquiries_person_live_class_idx").on(t.personId, t.liveClassSessionId),
+    uniqueIndex("enquiries_submission_id_idx").on(t.submissionId),
   ],
 )

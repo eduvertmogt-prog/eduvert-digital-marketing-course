@@ -1,4 +1,4 @@
-import { neon } from "@neondatabase/serverless"
+import { neon, neonConfig } from "@neondatabase/serverless"
 import { drizzle } from "drizzle-orm/neon-http"
 import * as schema from "@/db/schema"
 
@@ -16,6 +16,9 @@ import * as schema from "@/db/schema"
  *   (the -pooler host). Never commit one to source control.
  */
 export function createDb(connectionString: string) {
+  // Local testing only: route the HTTP driver to a stand-in for Neon in front of a local Postgres. Unset when deployed.
+  const localEndpoint = typeof process !== "undefined" ? process.env.NEON_FETCH_ENDPOINT : undefined
+  if (localEndpoint) neonConfig.fetchEndpoint = localEndpoint
   const sql = neon(connectionString)
   return drizzle(sql, { schema })
 }
