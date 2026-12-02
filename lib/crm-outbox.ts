@@ -1,8 +1,9 @@
 /**
  * Sends website enquiries to the EduVert CRM without ever losing one.
  *
- * The enquiry route saves the enquiry AND an outbox row in one database statement, answers the visitor, and only then
- * tries to send. Anything not yet accepted by the CRM stays in `crm_outbox` and is retried with backoff by
+ * The enquiry route saves the enquiry AND an outbox row in one database statement and answers the visitor; sending is
+ * started only after that answer, in the background (the platform's after()/waitUntil), so the visitor never waits on
+ * the CRM. Anything not yet accepted by the CRM stays in `crm_outbox` and is retried with backoff by
  * drainOutbox() (after later enquiries, and from the scheduled drain endpoint). The submission ID travels with every
  * attempt, so a retry after a lost reply is recognised by the CRM as the same enquiry and never duplicated.
  *
@@ -130,6 +131,26 @@ export async function drainOutbox(
   return result;
 }
 
+/**
+ * Sends one enquiry that has just been saved and, when the CRM answered, a few older ones still waiting. Meant to run
+ * after the visitor has had their answer (the route hands it to after()/waitUntil), so it never delays them. Never
+ * throws: whatever is not sent stays in the outbox for the scheduled drain, with the usual retries.
+ */
+export async function sendSavedEnquiry(
+  sql: OutboxSql,
+  target: CrmTarget | null,
+  submissionId: string,
+  options: { fetchImpl?: typeof fetch; timeoutMs?: number } = {},
+): Promise<void> {
+  try {
+    const timeoutMs = options.timeoutMs ?? 3000;
+    const now = await drainOutbox(sql, target, { submissionId, limit: 1, timeoutMs, fetchImpl: options.fetchImpl });
+    if (now.sent) await drainOutbox(sql, target, { limit: 5, timeoutMs, fetchImpl: options.fetchImpl });
+  } catch {
+    // The outbox keeps it; the scheduled drain sends it later.
+  }
+}
+
 /* Attribution sent by the browser: only these keys, each at most 500 characters. */
 export const ATTRIBUTION_KEYS = ["page_url", "referrer", "cta", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "utm_id", "gclid", "gbraid", "wbraid", "fbclid", "fbp", "fbc"] as const;
 
@@ -165,11 +186,15 @@ export async function reportQueueStatus(
   target: CrmTarget | null,
   options: { fetchImpl?: typeof fetch; timeoutMs?: number } = {},
 ): Promise<QueueReport> {
+  // A refused enquiry that a person has looked at and resolved (resolve-rejected script) keeps its record but is no
+  // longer reported, so the CRM's warning clears once every refused enquiry has been dealt with.
   const [row] = await sql(
     `select count(*) filter (where status = 'pending')::int as pending,
        min(created_at) filter (where status = 'pending') as oldest,
-       count(*) filter (where status = 'rejected')::int as rejected,
-       (select last_error from crm_outbox where status <> 'sent' and last_error is not null order by created_at desc limit 1) as last_error
+       count(*) filter (where status = 'rejected' and resolved_at is null)::int as rejected,
+       (select last_error from crm_outbox
+         where (status = 'pending' or (status = 'rejected' and resolved_at is null)) and last_error is not null
+         order by created_at desc limit 1) as last_error
      from crm_outbox`,
   );
   const oldest = row?.oldest == null ? null : new Date(String(row.oldest)).toISOString();
@@ -189,4 +214,48 @@ export async function reportQueueStatus(
     report.reported = false;
   }
   return report;
+}
+
+export type ResolveResult =
+  | { done: true; submissionId: string; lastStatus: number | null; lastError: string | null; createdAt: string; resolvedAt: string }
+  | { done: false; reason: "invalid_id" | "reason_too_short" | "not_found" | "not_rejected" | "already_resolved"; status?: string; resolvedAt?: string; note?: string };
+
+/**
+ * Marks one refused (rejected) enquiry as resolved, with the reason a person gives (at least 3 characters). The record
+ * and its original refusal stay as they were; only resolved_at and resolution_note are set. Nothing is deleted, and an
+ * enquiry already resolved is left alone. Resolved enquiries are no longer counted in the queue-status report.
+ */
+export async function resolveRejected(sql: OutboxSql, submissionId: string, reason: string): Promise<ResolveResult> {
+  const id = submissionId.trim().toLowerCase();
+  const note = reason.trim();
+  if (!UUID.test(id)) return { done: false, reason: "invalid_id" };
+  if (note.length < 3) return { done: false, reason: "reason_too_short" };
+  const [updated] = await sql(
+    `update crm_outbox set resolved_at = now(), resolution_note = $2
+     where submission_id = $1::uuid and status = 'rejected' and resolved_at is null
+     returning submission_id::text as submission_id, last_status, last_error, created_at, resolved_at`,
+    [id, note.slice(0, 1000)],
+  );
+  if (updated) {
+    return {
+      done: true,
+      submissionId: String(updated.submission_id),
+      lastStatus: updated.last_status == null ? null : Number(updated.last_status),
+      lastError: updated.last_error == null ? null : String(updated.last_error),
+      createdAt: new Date(String(updated.created_at)).toISOString(),
+      resolvedAt: new Date(String(updated.resolved_at)).toISOString(),
+    };
+  }
+  const [existing] = await sql(
+    `select status, resolved_at, resolution_note from crm_outbox where submission_id = $1::uuid`,
+    [id],
+  );
+  if (!existing) return { done: false, reason: "not_found" };
+  if (existing.status !== "rejected") return { done: false, reason: "not_rejected", status: String(existing.status) };
+  return {
+    done: false,
+    reason: "already_resolved",
+    resolvedAt: existing.resolved_at == null ? undefined : new Date(String(existing.resolved_at)).toISOString(),
+    note: existing.resolution_note == null ? undefined : String(existing.resolution_note),
+  };
 }

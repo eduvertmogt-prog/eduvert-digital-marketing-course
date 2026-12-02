@@ -1,4 +1,3 @@
-import { IntakeAnnouncement } from "@/components/intake-announcement"
 import { programFees } from "@/components/program-fees"
 import { FlagshipDemoLink } from "@/components/programs/flagship-booking"
 import { coursesHref, syllabusHref } from "@/components/site-nav"
@@ -40,7 +39,6 @@ export function ProgramHero() {
               <p className="eduvert-support text-eduvert-text-secondary">Total including GST · {programFees.flagship.emiLabel}</p>
             </div>
             <FlagshipDemoLink inHero />
-            <IntakeAnnouncement wording="program" />
             <p className="eduvert-support text-eduvert-text-secondary">Share your details and EduVert will call to schedule your free session.</p>
             <a href={syllabusHref} download className="inline-flex min-h-11 w-fit items-center eduvert-button text-eduvert-link underline underline-offset-4">Download Syllabus</a>
           </div>

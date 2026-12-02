@@ -1,6 +1,9 @@
 /**
  * How a Digital Marketing enquiry is described to the EduVert CRM. The CRM keeps the form, page and campaign details
  * with the submission and files it under the Digital Marketing team.
+ *
+ * A phone-only enquiry (the visitor left the name and/or email empty) is sent the same way, with `contact.name` as ""
+ * and `contact.email` left out; the CRM files it as Incomplete from the missing details. `phone` is "+91XXXXXXXXXX".
  */
 export function crmPayload(input: {
   submissionId: string
@@ -14,7 +17,6 @@ export function crmPayload(input: {
   courseLabel?: string
   preferredTime: string | null
   message?: string
-  liveClassSessionId?: string
   attribution: Record<string, string>
 }): Record<string, unknown> {
   // "demo-dialog v1" → form "demo-dialog", version "v1".
@@ -27,11 +29,10 @@ export function crmPayload(input: {
     formVersion: version.join(" ") || undefined,
     intent: input.intent,
     submittedAt: input.submittedAt,
-    contact: { name: input.fullName, phone: input.phone, email: input.email },
+    contact: { name: input.fullName, phone: input.phone, ...(input.email ? { email: input.email } : {}) },
     program: slug ? { kind: "course", slug, label: (input.courseLabel ?? slug).slice(0, 120) } : null,
     preferredTime: input.preferredTime,
     message: input.message ?? null,
-    liveClassSessionId: input.liveClassSessionId ?? null,
     attribution: input.attribution,
   }
 }

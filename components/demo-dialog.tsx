@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { demoHref } from "@/components/site-nav"
 import { enquiryAttribution } from "@/lib/enquiry-context"
-import type { DemoIntent, PreferredTime } from "@/db/demo-enquiries"
+import { checkContact, displayIndianMobile } from "@/lib/enquiry-contact"
+import { demoContactRules, type DemoIntent, type PreferredTime } from "@/lib/demo-request"
 
 /**
  * Site-wide demo/callback/enquiry dialog.
@@ -40,8 +41,6 @@ export function DemoDialogProvider({ children }: { children: React.ReactNode }) 
             : "free_demo",
         courseSlug: anchor.dataset.demoCourseSlug || undefined,
         courseLabel: anchor.dataset.demoCourseLabel || undefined,
-        liveClassSessionId: anchor.dataset.demoSessionId || undefined,
-        liveClassLabel: anchor.dataset.demoSessionLabel || undefined,
         originPage: window.location.pathname,
       })
       setOpenCount((n) => n + 1)
@@ -70,8 +69,6 @@ interface DemoRequest {
   intent: DemoIntent
   courseSlug?: string
   courseLabel?: string
-  liveClassSessionId?: string
-  liveClassLabel?: string
   originPage?: string
 }
 
@@ -84,7 +81,7 @@ function DemoDialog({ request, onClosed }: { request: DemoRequest; onClosed: () 
   /** One ID per enquiry: kept across a retry after an error, so the enquiry is saved once; cleared once it is sent. */
   const submissionRef = useRef<string | null>(null)
   const [serverError, setServerError] = useState("")
-  const [successName, setSuccessName] = useState("there")
+  const [success, setSuccess] = useState<SentEnquiry>({ name: "", phone: "", phoneOnly: false })
   const closeTimer = useRef<number | null>(null)
 
   const requestClose = useCallback(() => {
@@ -156,7 +153,7 @@ function DemoDialog({ request, onClosed }: { request: DemoRequest; onClosed: () 
             </svg>
           </button>
           {status === "success" ? (
-            <DemoSuccess request={request} name={successName} onDone={requestClose} />
+            <DemoSuccess request={request} sent={success} onDone={requestClose} />
           ) : (
             <DemoForm
               request={request}
@@ -175,14 +172,13 @@ function DemoDialog({ request, onClosed }: { request: DemoRequest; onClosed: () 
                       courseSlug: request.courseSlug,
                       courseLabel: request.courseLabel,
                       originPage: request.originPage,
-                      liveClassSessionId: request.liveClassSessionId,
                       submissionId: (submissionRef.current ??= crypto.randomUUID()),
                       attribution: enquiryAttribution(),
                     }),
                   })
                   const payload = (await response.json()) as { ok: boolean; error?: string }
                   if (!payload.ok) throw new Error(payload.error || "Please try again.")
-                  setSuccessName(values.fullName.trim().split(/\s+/)[0] ?? "there")
+                  setSuccess({ name: values.fullName.trim().split(/\s+/)[0] ?? "", phone: values.phone, phoneOnly: values.phoneOnly })
                   submissionRef.current = null
                   setStatus("success")
                 } catch (error) {
@@ -203,8 +199,17 @@ type FormStatus = "idle" | "sending" | "success" | "error"
 interface DemoValues {
   fullName: string
   email: string
+  /** "+91XXXXXXXXXX". */
   phone: string
+  /** The name or email was left empty. */
+  phoneOnly: boolean
   preferredTime: PreferredTime | null
+}
+
+interface SentEnquiry {
+  name: string
+  phone: string
+  phoneOnly: boolean
 }
 
 function DemoForm({
@@ -226,11 +231,12 @@ function DemoForm({
   const sending = status === "sending"
 
   const copy = dialogCopy(request)
-  const nameError = fullName.trim().length < 2 ? "Please share your name." : ""
-  const emailError =
-    !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) ? "That email doesn't look right." : ""
-  const phoneError =
-    !/^[\d\s+\-()]{10,16}$/.test(phone) ? "Please share a 10-digit mobile number." : ""
+  // Only the mobile number is required. A name or email the visitor typed must still be valid.
+  const contact = checkContact({ name: fullName, email, phone }, demoContactRules)
+  const errors = contact.ok ? {} : contact.errors
+  const nameError = errors.name ?? ""
+  const emailError = errors.email ?? ""
+  const phoneError = errors.phone ?? ""
 
   return (
     <form
@@ -239,8 +245,12 @@ function DemoForm({
       onSubmit={(event) => {
         event.preventDefault()
         setTouched(true)
-        if (nameError || emailError || phoneError) return
-        void onSubmit({ fullName, email, phone, preferredTime })
+        if (!contact.ok) {
+          const first = nameError ? "fullName" : emailError ? "email" : "phone"
+          event.currentTarget.querySelector<HTMLElement>(`[name="${first}"]`)?.focus()
+          return
+        }
+        void onSubmit({ fullName: contact.name, email: contact.email, phone: contact.phone, phoneOnly: contact.incomplete, preferredTime })
       }}
     >
       <p className="ce-1 eduvert-support font-eduvert-700 tracking-[0.09em] text-eduvert-action-primary">
@@ -250,20 +260,20 @@ function DemoForm({
         {copy.title}
       </h2>
       <p className="ce-2 eduvert-body text-eduvert-text-secondary">{copy.sub}</p>
-      {request.liveClassLabel ? (
-        <p className="ce-3 demo-course-chip">Selected session · <strong>{request.liveClassLabel}</strong></p>
-      ) : request.courseLabel ? (
+      {request.courseLabel ? (
         <p className="ce-3 demo-course-chip">
           Enquiring about: <strong>{request.courseLabel}</strong>
         </p>
       ) : null}
+      <p id="demo-fields-note" className="ce-3 eduvert-support text-eduvert-text-secondary">
+        Only your mobile number is needed. Your name and email help us prepare for the call.
+      </p>
       <div className="ce-3 demo-fields">
         <label className="demo-field eduvert-field">
           <span>Name</span>
           <input
             name="fullName"
             type="text"
-            required
             autoComplete="name"
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
@@ -279,7 +289,6 @@ function DemoForm({
           <input
             name="email"
             type="email"
-            required
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -301,11 +310,11 @@ function DemoForm({
             placeholder="98765 43210"
             inputMode="tel"
             aria-invalid={touched && Boolean(phoneError)}
-            aria-describedby={touched && phoneError ? "demo-phone-error" : undefined}
+            aria-describedby={touched && phoneError ? "demo-phone-error demo-fields-note" : "demo-fields-note"}
           />
           {touched && phoneError ? <em id="demo-phone-error">{phoneError}</em> : null}
         </label>
-        {!request.liveClassSessionId ? <fieldset className="demo-times">
+        <fieldset className="demo-times">
           <legend>
             Preferred time to call <i>(optional)</i>
           </legend>
@@ -325,7 +334,7 @@ function DemoForm({
               )
             })}
           </div>
-        </fieldset> : null}
+        </fieldset>
       </div>
       {serverError ? (
         <p className="demo-error" role="alert">
@@ -342,13 +351,16 @@ function DemoForm({
 
 function DemoSuccess({
   request,
-  name,
+  sent,
   onDone,
 }: {
   request: DemoRequest
-  name: string
+  sent: SentEnquiry
   onDone: () => void
 }) {
+  const thanks = sent.name ? `Thanks ${sent.name}.` : "Thanks."
+  // A phone-only enquiry: say which number the team will call, since that is all they have.
+  const number = sent.phoneOnly ? <>{" "}on <strong>{displayIndianMobile(sent.phone)}</strong></> : null
   return (
     <div className="demo-success">
       <span className="demo-tick" aria-hidden="true">
@@ -360,17 +372,13 @@ function DemoSuccess({
       <h2 id="demo-dialog-title" className="eduvert-h3 tracking-[-0.02em] text-eduvert-text-primary">
         Request received
       </h2>
-      {request.liveClassLabel ? (
+      {request.intent === "admission_request" ? (
         <p className="eduvert-body text-eduvert-text-secondary">
-          Thanks {name}. We’ll contact you to confirm joining details for <strong>{request.liveClassLabel}</strong>.
-        </p>
-      ) : request.intent === "admission_request" ? (
-        <p className="eduvert-body text-eduvert-text-secondary">
-          Thanks {name}. Admissions will contact you about availability and next steps.
+          {thanks} Admissions will {sent.phoneOnly ? <>call you{number}</> : "contact you"} about availability and next steps.
         </p>
       ) : (
         <p className="eduvert-body text-eduvert-text-secondary">
-          Thanks {name}. We&apos;ll call you within 24 hours
+          {thanks} We&apos;ll call you{number} within 24 hours
           {request.courseLabel ? (
             <>{" "}about <strong>{request.courseLabel}</strong></>
           ) : (
@@ -387,14 +395,6 @@ function DemoSuccess({
 }
 
 function dialogCopy(request: DemoRequest): DialogCopy {
-  if (request.liveClassSessionId) {
-    return {
-      eyebrow: "LIVE CLASS",
-      title: "Book a Live Class",
-      sub: "Share your details so EduVert can confirm your session and send joining instructions.",
-      submit: "Book My Live Class",
-    }
-  }
   if (request.intent === "admission_request") {
     return {
       eyebrow: "ADMISSIONS",
@@ -423,7 +423,7 @@ function dialogCopy(request: DemoRequest): DialogCopy {
     eyebrow: "DEMO SESSION",
     title: "Schedule a Demo Session",
     sub: "Share your details, and we'll get in touch to schedule your session.",
-    submit: "Book My Live Class",
+    submit: "Request My Demo Session",
   }
 }
 

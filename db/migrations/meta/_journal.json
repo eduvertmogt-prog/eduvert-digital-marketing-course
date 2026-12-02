@@ -71,6 +71,13 @@
       "when": 1795969577070,
       "tag": "0009_crm_outbox",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796224651668,
+      "tag": "0010_crm_outbox_resolution",
+      "breakpoints": true
     }
   ]
 }

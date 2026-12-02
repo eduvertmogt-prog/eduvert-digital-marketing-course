@@ -1,25 +1,18 @@
+import { after } from "next/server"
 import { neon } from "@neondatabase/serverless"
 import { createDb, resolveConnectionString } from "@/db/client"
-import { cleanAttribution, crmTargetFromEnv, drainOutbox, submissionIdFrom, type OutboxSql } from "@/lib/crm-outbox"
-import { isLiveClassId } from "@/components/live-class-model"
-import { readSchedule } from "@/lib/crm-schedule"
-import {
-  ValidationError,
-  createDemoEnquiry,
-  demoIntents,
-  isValidEmail,
-  normalizeName,
-  normalizePhone,
-  preferredTimes,
-  type DemoIntent,
-  type DemoEnquiryInput,
-  type PreferredTime,
-} from "@/db/demo-enquiries"
+import { createDemoEnquiry } from "@/db/demo-enquiries"
+import { crmTargetFromEnv, sendSavedEnquiry, type OutboxSql } from "@/lib/crm-outbox"
+import { receiveDemoRequest } from "@/lib/demo-request"
 
 /**
- * POST /api/demo saves booking, callback, course and admission requests (this site's copy, in Neon) and sends them to the
- * EduVert CRM. A live-class booking is checked against the CRM's schedule first; if the CRM cannot be reached the
- * booking is still saved, and the CRM flags it for a call if the session turns out to be full or gone.
+ * POST /api/demo saves demo, callback, course and admission requests (this site's copy, in Neon, which is also the CRM
+ * outbox) and answers the visitor as soon as that save has succeeded. Sending to the EduVert CRM happens afterwards, in
+ * the background (after(), which uses the Worker's waitUntil), so the visitor never waits on the CRM; anything not sent
+ * then is retried by the scheduled drain.
+ *
+ * A valid Indian mobile number is required. The name and email may be left empty (a phone-only enquiry, filed by the
+ * CRM as Incomplete), but a name or email that was typed must be valid. See lib/demo-request.ts.
  *
  * Production note: this route reads DATABASE_URL from the server
  * environment. Locally that is .env; on Cloudflare it must be exposed
@@ -30,36 +23,20 @@ export async function POST(request: Request) {
   try {
     body = await request.json()
   } catch {
-    return bad("Please check the form and try again.")
-  }
-
-  const input = parseBody(body)
-  if (!input) return bad("Please check the form and try again.")
-
-  if (input.liveClassSessionId) {
-    const schedule = await readSchedule()
-    const session = schedule?.liveClasses.find(item => item.id === input.liveClassSessionId)
-    if (schedule && (!session || session.full)) {
-      return Response.json({ ok: false, error: "This session is no longer available. Refresh the live class list and choose another session." }, { status: 409 })
-    }
+    return Response.json({ ok: false, error: "Please check the form and try again." }, { status: 400 })
   }
 
   try {
     const connection = resolveConnectionString()
     const db = createDb(connection)
-    const saved = await createDemoEnquiry(db, input)
-    // Saved (and queued for the CRM). Try the CRM now, briefly; if it answers, also send a few older waiting enquiries.
-    try {
-      const outbox: OutboxSql = (text, params = []) => neon(connection).query(text, params) as Promise<Record<string, unknown>[]>
-      const target = crmTargetFromEnv("dm", process.env)
-      const now = await drainOutbox(outbox, target, { submissionId: saved.submissionId, limit: 1, timeoutMs: 3000 })
-      if (now.sent) await drainOutbox(outbox, target, { limit: 5, timeoutMs: 3000 })
-    } catch {
-      // The outbox keeps it; the scheduled drain sends it later.
-    }
-    return Response.json({ ok: true, submissionId: saved.submissionId })
+    const outbox: OutboxSql = (text, params = []) => neon(connection).query(text, params) as Promise<Record<string, unknown>[]>
+    const target = crmTargetFromEnv("dm", process.env)
+    const result = await receiveDemoRequest(body, {
+      save: input => createDemoEnquiry(db, input),
+      sendLater: submissionId => runAfterResponse(() => sendSavedEnquiry(outbox, target, submissionId)),
+    })
+    return Response.json(result.body, { status: result.status })
   } catch (error) {
-    if (error instanceof ValidationError) return bad(error.message)
     console.error("demo enquiry failed", error instanceof Error ? error.name : "Unknown error")
     return Response.json(
       { ok: false, error: "Something went wrong saving your request. Please try again." },
@@ -68,42 +45,11 @@ export async function POST(request: Request) {
   }
 }
 
-function parseBody(body: unknown): DemoEnquiryInput | null {
-  if (!body || typeof body !== "object") return null
-  const b = body as Record<string, unknown>
-
-  const fullName = typeof b.fullName === "string" ? normalizeName(b.fullName) : ""
-  const email = typeof b.email === "string" ? b.email.trim() : ""
-  const phone = typeof b.phone === "string" ? normalizePhone(b.phone) : null
-  if (fullName.length < 2 || !isValidEmail(email) || !phone) return null
-
-  const intent: DemoIntent = demoIntents.includes(b.intent as DemoIntent)
-    ? (b.intent as DemoIntent)
-    : "free_demo"
-  const isContactBooking = intent === "free_demo" && b.source === "contact-live-class"
-  const liveClassSessionId = b.liveClassSessionId
-  if (liveClassSessionId !== undefined && (intent !== "free_demo" || !isLiveClassId(liveClassSessionId))) return null
-  const preferredTime: PreferredTime | null = preferredTimes.includes(b.preferredTime as PreferredTime)
-    ? (b.preferredTime as PreferredTime)
-    : null
-
-  return {
-    fullName,
-    email: email.toLowerCase(),
-    phone,
-    preferredTime,
-    intent,
-    courseSlug: typeof b.courseSlug === "string" && b.courseSlug ? b.courseSlug.slice(0, 120) : undefined,
-    courseLabel: typeof b.courseLabel === "string" && b.courseLabel ? b.courseLabel.slice(0, 200) : undefined,
-    originPage: isContactBooking ? "/contact" : typeof b.originPage === "string" && b.originPage ? b.originPage.slice(0, 200) : undefined,
-    originForm: isContactBooking ? "contact-live-class v1" : "demo-dialog v1",
-    message: isContactBooking && typeof b.message === "string" ? b.message.trim().slice(0, 1000) || undefined : undefined,
-    liveClassSessionId,
-    submissionId: submissionIdFrom(b.submissionId),
-    attribution: cleanAttribution(b.attribution),
+/** Runs the task once the response has been sent. Without a request scope it starts at once, unawaited; the scheduled drain covers anything it misses. */
+function runAfterResponse(task: () => Promise<void>) {
+  try {
+    after(task)
+  } catch {
+    void task()
   }
-}
-
-function bad(error: string) {
-  return Response.json({ ok: false, error }, { status: 400 })
 }

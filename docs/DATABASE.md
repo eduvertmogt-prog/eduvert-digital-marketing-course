@@ -2,9 +2,21 @@
 
 > **Since the EduVert CRM (Nov 2026).** Staff work enquiries in the EduVert CRM, not on this site. The site's `/admin`
 > screens and APIs are removed. New enquiries are saved only in `crm_outbox` (the full enquiry as sent to the CRM, kept
-> after sending, as this site's copy) and delivered from there. Batches, the intake banner and live-class sessions are
-> read from the CRM's schedule (`lib/crm-schedule.ts`). The tables below are kept with their existing data and are no
-> longer written to.
+> after sending, as this site's copy) and delivered from there. The visitor is answered as soon as that save succeeds;
+> the send to the CRM runs afterwards in the background (`after()`), and the scheduled drain retries anything unsent.
+> The site shows no CRM-fed data: the intake banner, live-class session picker and `lib/crm-schedule.ts` are removed
+> (Dec 2026; the CRM no longer has batches, seats or live classes). The tables below are kept with their existing data
+> and are no longer written to.
+>
+> **Phone rule and phone-only enquiries (Dec 2026).** `lib/enquiry-contact.ts` (shared with the Study Abroad site):
+> an Indian mobile, 10 digits starting 6–9, optional +91/91/0, sent as `+91XXXXXXXXXX`. Only the mobile is required;
+> an enquiry without a name and/or email is accepted and sent with `contact.name: ""` and no `contact.email`, and the
+> CRM files it as Incomplete. A typed but malformed name or email still blocks.
+>
+> **Refused enquiries.** A submission the CRM refused stays `rejected` in `crm_outbox`. After a person has dealt with
+> it, mark it resolved (migration `0010` adds `resolved_at`, `resolution_note`); resolved rows are no longer counted in
+> the queue-status report. Nothing is deleted:
+> `node --env-file=.env scripts/resolve-rejected.mjs <submissionId> "<reason, 3+ characters>"`.
 
 > Read this first if you are an AI agent or a human touching anything
 > database-shaped in this repo. It records WHY the schema looks the way
