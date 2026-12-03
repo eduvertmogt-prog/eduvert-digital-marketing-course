@@ -25,6 +25,10 @@ export default defineConfig({
       // Visual editor: published page documents (read on every page view; no database) and uploaded images.
       VE_PUBLISHED: bindings.kv(),
       VE_MEDIA: bindings.r2(),
+      // Visual editor sign-in through the CRM: the CRM's address and this site's secret (same value as the CRM's
+      // CMS_SITES entry). Without them the editor shows only its own sign-in.
+      CRM_SSO_URL: bindings.secret(),
+      CRM_SSO_SECRET: bindings.secret(),
     },
   }),
 });

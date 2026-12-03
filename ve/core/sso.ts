@@ -87,7 +87,7 @@ export const ssoRoute = {
         )
         if (!staff) return back(request, `${member.name} has a CRM account but no access to this website's editor. Ask an editor admin to add ${member.email} under Access.`, [clearState])
         // The first sign-in links the editor account to the CRM member, so a later email change in the CRM still matches.
-        if (!staff.crm_user_id) await query(`update ve_staff set crm_user_id = $1 where id = $2`, [member.id, staff.id])
+        if (!staff.crm_user_id) await query(`update ve_staff set crm_user_id = $1, name = coalesce(nullif(name, ''), $3) where id = $2`, [member.id, staff.id, member.name])
         const token = await createSession(staff.id, "crm")
         const headers = new Headers({ location: new URL("/edit", request.url).toString(), "cache-control": "no-store" })
         headers.append("set-cookie", sessionCookie(token, secure))

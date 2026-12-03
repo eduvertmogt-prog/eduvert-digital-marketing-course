@@ -6,7 +6,7 @@ import { EditorialCover } from "@/components/blog/editorial-cover"
 import { formatArticleDate } from "@/components/blog/format-article-date"
 import { blogHref } from "@/components/site-nav"
 import { ve, veListAttrs } from "./core/attrs"
-import { headingIds, lines, numberedStart, parseInline, POST_BLOCK_LABEL, POST_BODY, postFromDoc, safeHref, tableRows, type PostBlock } from "./core/post"
+import { headingIds, lines, listItems, numberedStart, parseInline, POST_BLOCK_LABEL, POST_BODY, postFromDoc, safeHref, tableRows, type PostBlock } from "./core/post"
 import type { PageDoc } from "./core/schema"
 
 /**
@@ -60,9 +60,18 @@ function Block({ block, index, ids }: { block: PostBlock; index: number; ids: Ma
       const { start, items } = block.kind === "numbered" ? numberedStart(block.text) : { start: undefined, items: lines(block.text) }
       return (
         <Tag start={start} className={`${block.kind === "numbered" ? "list-decimal" : "list-disc"} space-y-2 pl-6 eduvert-body-large text-eduvert-text-primary`} {...item} {...text} {...fmt("lines", block.text)}>
-          {items.map((line, i) => (
+          {listItems(items).map((entry, i) => (
             <li key={i}>
-              <Inline text={line} />
+              <Inline text={entry.text} />
+              {entry.sub.length ? (
+                <Tag className={`${block.kind === "numbered" ? "list-decimal" : "list-disc"} space-y-2 pl-6`}>
+                  {entry.sub.map((line, j) => (
+                    <li key={j}>
+                      <Inline text={line} />
+                    </li>
+                  ))}
+                </Tag>
+              ) : null}
             </li>
           ))}
         </Tag>
@@ -91,6 +100,13 @@ function Block({ block, index, ids }: { block: PostBlock; index: number; ids: Ma
         <blockquote className="border-l-4 border-eduvert-brand-blue pl-5 eduvert-body-large italic text-eduvert-text-primary" {...item} {...text} {...fmt("inline", block.text)}>
           <Inline text={block.text} />
         </blockquote>
+      )
+    case "spacer":
+      // An empty line between blocks (imported articles use them for spacing); selectable so staff can remove it.
+      return (
+        <p className="eduvert-body-large text-eduvert-text-primary" {...item} {...ve(id, "box", `Empty line ${index + 1}`)}>
+          {"\u00a0"}
+        </p>
       )
     case "image":
       return block.image?.src ? (
@@ -129,7 +145,7 @@ export function PostArticle({ doc, coded, related, editing = false }: { doc: Pag
                 {post.category}
               </span>
               <span aria-hidden="true"> · </span>
-              <time dateTime={post.date} {...ve("post.date", "text", "Date (YYYY-MM-DD)", { max: 10, note: "Write the date as YYYY-MM-DD. Visitors see it written out." })}>
+              <time dateTime={post.date} data-ve-format="date" data-ve-source={post.date} data-ve-date-order="mdy" {...ve("post.date", "text", "Date (YYYY-MM-DD)", { max: 10, note: "Write the date as YYYY-MM-DD. Visitors see it written out." })}>
                 {/^\d{4}-\d{2}-\d{2}$/.test(post.date) ? formatArticleDate(post.date) : post.date}
               </time>
             </p>
