@@ -317,14 +317,15 @@ function EditableCurriculumGroup({ doc, groupKey, title, topics, attrs }: { doc:
   const topicText = (key: string, fallback: string) => veText(doc, `${listId}.${key}.text`, fallback)
   return (
     <li className="border-b border-eduvert-border-subtle first:border-t" {...attrs} {...ve(`seo.curriculum.${groupKey}`, "box", "Curriculum group")}>
-      <details className="group">
+      {/* The whole group holds the topic list: the first topic doubles as the group's summary line. */}
+      <details className="group" {...veListAttrs(listId, "Topics", LISTS.topics, "topic")}>
         <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-start gap-3 rounded-eduvert-8 px-1 py-4 [&::-webkit-details-marker]:hidden">
           <span className="grid gap-1">
             <span className="eduvert-h4 text-eduvert-text-primary" {...ve(`seo.curriculum.${groupKey}.title`, "text", "Group title", { max: LISTS.curriculum.fields.title.max })}>
               {title}
             </span>
             {first && rest.length > 0 ? (
-              <span className="eduvert-support text-eduvert-text-secondary" {...ve(`${listId}.${first.key}.text`, "text", "First topic", { max: LISTS.topics.fields.text.max })}>
+              <span className="eduvert-support text-eduvert-text-secondary" {...first.attrs} {...ve(`${listId}.${first.key}.text`, "text", "First topic", { max: LISTS.topics.fields.text.max })}>
                 {topicText(first.key, first.item)}
               </span>
             ) : null}
@@ -333,7 +334,7 @@ function EditableCurriculumGroup({ doc, groupKey, title, topics, attrs }: { doc:
             <path d="m5 8 5 5 5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </summary>
-        <ul className="list-disc space-y-1 pr-6 pb-4 pl-5 eduvert-body text-eduvert-text-secondary" {...veListAttrs(listId, "Topics", LISTS.topics, "topic")}>
+        <ul className="list-disc space-y-1 pr-6 pb-4 pl-5 eduvert-body text-eduvert-text-secondary">
           {shown.map(({ key, item, attrs: topicAttrs }) => (
             <li key={key} {...topicAttrs} {...ve(`${listId}.${key}.text`, "text", "Topic", { max: LISTS.topics.fields.text.max })}>
               {topicText(key, item)}
