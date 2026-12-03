@@ -1,4 +1,4 @@
-import { CourseBookingFee, CourseBookingSection, CourseCurriculumTopic, CoursePracticeExample, FocusedCourseComparison, FocusedCourseHero } from "@/components/courses/focused-course-flow"
+import { CourseBookingFee, CourseBookingSection, CoursePracticeExample, FocusedCourseComparison, FocusedCourseHero } from "@/components/courses/focused-course-flow"
 import { feeForSlug } from "@/components/program-fees"
 import type { Course } from "@/components/courses/course-data"
 import { DataAnalyticsPage } from "@/components/courses/data-analytics-course-page"
@@ -9,8 +9,9 @@ import { CounsellorActions } from "@/components/programs/counsellor-actions"
 import { counsellorActions } from "@/components/programs/program-content"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
-import type { PageDoc } from "@/ve/schema"
-import { ve, veText } from "@/ve/attrs"
+import type { PageDoc } from "@/ve/core/schema"
+import { ve, veList, veListAttrs, veText } from "@/ve/core/attrs"
+import { LISTS } from "@/ve/site"
 
 /** `doc`: visual-editor overrides for this page (published, or the draft in edit mode). Only the SEO course uses it so far. */
 export function CourseDetailPage({ course, doc = null }: { course: Course; doc?: PageDoc | null }) {
@@ -35,21 +36,12 @@ export function CourseDetailPage({ course, doc = null }: { course: Course; doc?:
           <>
             <FocusedCourseHero course={course} doc={doc} />
             <PracticalWork course={course} doc={doc} />
-            <Curriculum course={course} />
+            <Curriculum course={course} doc={doc} />
             <FocusedCourseComparison course={course} />
-            <Tools course={course} />
-            <Audience course={course} />
+            <Tools course={course} doc={doc} />
+            <Audience course={course} doc={doc} />
             <CourseDetails course={course} facts={facts} />
-            {questions.length ? (
-              <PageFaq
-                id="course-questions"
-                headingId="course-questions-heading"
-                eyebrow="COMMON QUESTIONS"
-                title="Course FAQs"
-                questions={questions}
-                canvas
-              />
-            ) : null}
+            <EditableFaq course={course} doc={doc} />
             <CourseBookingSection course={course}>
               <FinalCta course={course} />
             </CourseBookingSection>
@@ -76,12 +68,12 @@ function PracticalWork({ course, doc }: { course: Course; doc: PageDoc | null })
           </h2>
         </div>
         <div className="grid gap-6 min-[1100px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] min-[1100px]:items-start min-[1100px]:gap-12">
-          <ol className="grid gap-4">
-            {course.practicalWork.map((item, index) => (
-              <li key={item} className="flex flex-col gap-3 border-t border-eduvert-border-subtle pt-5" {...ve(`seo.practical.item.${index + 1}`, "box", `Practical item ${index + 1}`)}>
+          <ol className="grid gap-4" {...veListAttrs("seo.practical", "Practical work", LISTS.practical, "item")}>
+            {veList(doc, "seo.practical", course.practicalWork, LISTS.practical, () => "New practical task").map(({ key, item, attrs }, index) => (
+              <li key={key} className="flex flex-col gap-3 border-t border-eduvert-border-subtle pt-5" {...attrs} {...ve(`seo.practical.${key}`, "box", `Practical item ${index + 1}`)}>
                 <p className="eduvert-support font-eduvert-700 text-eduvert-action-primary">{formatNumber(index + 1)}</p>
-                <p className="eduvert-h4 text-eduvert-text-primary" {...ve(`seo.practical.item.${index + 1}.text`, "text", `Practical item ${index + 1} text`)}>
-                  {veText(doc, `seo.practical.item.${index + 1}.text`, item)}
+                <p className="eduvert-h4 text-eduvert-text-primary" {...ve(`seo.practical.${key}.text`, "text", `Practical item ${index + 1} text`, { max: LISTS.practical.fields.text.max })}>
+                  {veText(doc, `seo.practical.${key}.text`, item)}
                 </p>
               </li>
             ))}
@@ -93,7 +85,7 @@ function PracticalWork({ course, doc }: { course: Course; doc: PageDoc | null })
   )
 }
 
-function Curriculum({ course }: { course: Course }) {
+function Curriculum({ course, doc }: { course: Course; doc: PageDoc | null }) {
   if (!course.curriculum.length) return null
 
   return (
@@ -111,9 +103,9 @@ function Curriculum({ course }: { course: Course }) {
             These topics group the published syllabus. They are not an official module count.
           </p>
         </div>
-        <ol className="min-w-0 min-[1100px]:flex-1">
-          {course.curriculum.map(group => (
-            <CourseCurriculumTopic key={group.title} title={group.title} topics={group.topics} />
+        <ol className="min-w-0 min-[1100px]:flex-1" {...veListAttrs("seo.curriculum", "Curriculum groups", LISTS.curriculum, "group")}>
+          {veList(doc, "seo.curriculum", course.curriculum, LISTS.curriculum, () => ({ title: "New topic group", topics: ["First topic"] })).map(({ key, item, attrs }) => (
+            <EditableCurriculumGroup key={key} doc={doc} groupKey={key} title={veText(doc, `seo.curriculum.${key}.title`, item.title)} topics={item.topics} attrs={attrs} />
           ))}
         </ol>
       </div>
@@ -121,7 +113,7 @@ function Curriculum({ course }: { course: Course }) {
   )
 }
 
-function Tools({ course }: { course: Course }) {
+function Tools({ course, doc }: { course: Course; doc: PageDoc | null }) {
   if (!course.tools.length) return null
 
   return (
@@ -133,11 +125,15 @@ function Tools({ course }: { course: Course }) {
             Tools You’ll Explore
           </h2>
         </div>
-        <ul className="grid gap-5 min-[700px]:grid-cols-2 min-[1100px]:grid-cols-5">
-          {course.tools.map((tool, index) => (
-            <li key={tool.name} className={`flex min-h-[127px] flex-col justify-between gap-[7px] rounded-eduvert-12 px-4 py-5 ${toolTones[index % toolTones.length]}`}>
-              <p className="eduvert-h4 text-eduvert-text-primary">{tool.name}</p>
-              <p className="eduvert-support font-eduvert-500 text-eduvert-text-secondary">{tool.detail}</p>
+        <ul className="grid gap-5 min-[700px]:grid-cols-2 min-[1100px]:grid-cols-5" {...veListAttrs("seo.tools", "Tools", LISTS.tools, "tool")}>
+          {veList(doc, "seo.tools", course.tools, LISTS.tools, () => ({ name: "New tool", detail: "What it's for" })).map(({ key, item, attrs }, index) => (
+            <li key={key} className={`flex min-h-[127px] flex-col justify-between gap-[7px] rounded-eduvert-12 px-4 py-5 ${toolTones[index % toolTones.length]}`} {...attrs} {...ve(`seo.tools.${key}`, "box", `Tool card ${index + 1}`)}>
+              <p className="eduvert-h4 text-eduvert-text-primary" {...ve(`seo.tools.${key}.name`, "text", "Tool name", { max: LISTS.tools.fields.name.max })}>
+                {veText(doc, `seo.tools.${key}.name`, item.name)}
+              </p>
+              <p className="eduvert-support font-eduvert-500 text-eduvert-text-secondary" {...ve(`seo.tools.${key}.detail`, "text", "Tool detail", { max: LISTS.tools.fields.detail.max })}>
+                {veText(doc, `seo.tools.${key}.detail`, item.detail)}
+              </p>
             </li>
           ))}
         </ul>
@@ -146,7 +142,7 @@ function Tools({ course }: { course: Course }) {
   )
 }
 
-function Audience({ course }: { course: Course }) {
+function Audience({ course, doc }: { course: Course; doc: PageDoc | null }) {
   if (!course.audience.length) return null
 
   return (
@@ -158,11 +154,11 @@ function Audience({ course }: { course: Course }) {
             Who Can Join?
           </h2>
         </div>
-        <ul className="min-w-0 flex-1">
-          {course.audience.map((person) => (
-            <li key={person} className="flex items-center gap-3 border-t border-eduvert-border-subtle py-[17px] eduvert-h4 text-eduvert-text-primary">
+        <ul className="min-w-0 flex-1" {...veListAttrs("seo.audience", "Who can join", LISTS.audience, "person")}>
+          {veList(doc, "seo.audience", course.audience, LISTS.audience, () => "New group of learners").map(({ key, item, attrs }) => (
+            <li key={key} className="flex items-center gap-3 border-t border-eduvert-border-subtle py-[17px] eduvert-h4 text-eduvert-text-primary" {...attrs}>
               <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-eduvert-action-primary" />
-              {person}
+              <span {...ve(`seo.audience.${key}.text`, "text", "Who can join", { max: LISTS.audience.fields.text.max })}>{veText(doc, `seo.audience.${key}.text`, item)}</span>
             </li>
           ))}
         </ul>
@@ -285,4 +281,66 @@ const toolTones = [
 interface CourseFact {
   label: string
   value: string
+}
+
+/** The SEO course FAQs, with questions staff can add, remove, reorder and edit (the design is PageFaq's). */
+function EditableFaq({ course, doc }: { course: Course; doc: PageDoc | null }) {
+  const entries = veList(doc, "seo.faqs", course.faqs, LISTS.faqs, () => ({ question: "New question?", answer: "Write the answer." }))
+  if (!entries.length) return null
+  const questions = entries.map(({ key, item, attrs }) => ({
+    id: `${course.slug}-${key}`,
+    question: veText(doc, `seo.faqs.${key}.question`, item.question),
+    answer: veText(doc, `seo.faqs.${key}.answer`, item.answer),
+    veItem: attrs,
+    veQuestion: ve(`seo.faqs.${key}.question`, "text", "Question", { max: LISTS.faqs.fields.question.max }),
+    veAnswer: ve(`seo.faqs.${key}.answer`, "text", "Answer", { max: LISTS.faqs.fields.answer.max }),
+  }))
+  return (
+    <PageFaq
+      id="course-questions"
+      headingId="course-questions-heading"
+      eyebrow="COMMON QUESTIONS"
+      title="Course FAQs"
+      questions={questions}
+      listAttrs={veListAttrs("seo.faqs", "Course FAQs", LISTS.faqs, "question")}
+      canvas
+    />
+  )
+}
+
+/** One curriculum group with its topics as an editable list (the design is CourseCurriculumTopic's). */
+function EditableCurriculumGroup({ doc, groupKey, title, topics, attrs }: { doc: PageDoc | null; groupKey: string; title: string; topics: string[]; attrs: Record<string, string> }) {
+  const listId = `seo.curriculum.${groupKey}.topics`
+  const entries = veList(doc, listId, topics, LISTS.topics, () => "New topic")
+  const [first, ...rest] = entries
+  const shown = rest.length > 0 ? rest : entries
+  const topicText = (key: string, fallback: string) => veText(doc, `${listId}.${key}.text`, fallback)
+  return (
+    <li className="border-b border-eduvert-border-subtle first:border-t" {...attrs} {...ve(`seo.curriculum.${groupKey}`, "box", "Curriculum group")}>
+      <details className="group">
+        <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-start gap-3 rounded-eduvert-8 px-1 py-4 [&::-webkit-details-marker]:hidden">
+          <span className="grid gap-1">
+            <span className="eduvert-h4 text-eduvert-text-primary" {...ve(`seo.curriculum.${groupKey}.title`, "text", "Group title", { max: LISTS.curriculum.fields.title.max })}>
+              {title}
+            </span>
+            {first && rest.length > 0 ? (
+              <span className="eduvert-support text-eduvert-text-secondary" {...ve(`${listId}.${first.key}.text`, "text", "First topic", { max: LISTS.topics.fields.text.max })}>
+                {topicText(first.key, first.item)}
+              </span>
+            ) : null}
+          </span>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-eduvert-link group-open:rotate-180">
+            <path d="m5 8 5 5 5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </summary>
+        <ul className="list-disc space-y-1 pr-6 pb-4 pl-5 eduvert-body text-eduvert-text-secondary" {...veListAttrs(listId, "Topics", LISTS.topics, "topic")}>
+          {shown.map(({ key, item, attrs: topicAttrs }) => (
+            <li key={key} {...topicAttrs} {...ve(`${listId}.${key}.text`, "text", "Topic", { max: LISTS.topics.fields.text.max })}>
+              {topicText(key, item)}
+            </li>
+          ))}
+        </ul>
+      </details>
+    </li>
+  )
 }

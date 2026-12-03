@@ -45,7 +45,7 @@
 		"db:check": "drizzle-kit check",
 		"blog:import": "node --experimental-strip-types scripts/import-eduvert-blogs.ts",
 		"typecheck": "tsc --noEmit",
-		"test": "node --import ./tests/register.mjs --test \"tests/*.test.ts\"",
+		"test": "node --import ./tests/register.mjs --test \"tests/*.test.ts\" \"ve/core/tests/*.test.ts\"",
 		"crm:resolve-rejected": "node scripts/resolve-rejected.mjs"
 	}
 }

@@ -24,6 +24,56 @@ export interface CanvasCallbacks {
   onText(id: string, text: string): void
   /** Current geometry for an element on the current device (from the page document). */
   geometryOf(id: string): GeometryChange
+  /** Server rules: is this element's position/size or content locked? */
+  locked(id: string): { lock: "content" | "geometry" | "all"; why?: string } | null
+  /** Most characters allowed in this element's text (server rules), if limited. */
+  maxText(id: string): number | null
+}
+
+/** What the inspector needs to know about an element on the canvas. */
+export interface ElementFacts {
+  kind: string
+  label: string
+  auto: boolean
+  lock: "content" | "geometry" | "all" | null
+  textEditable: boolean
+  note: string
+  max: number | null
+  text: string
+  image: string
+  alt: string
+  count?: number
+  suffix?: string
+  grouped: boolean
+  computed: CSSStyleDeclaration
+  size: { width: number; height: number }
+  parent: string | null
+  /** The sentence this text is part of (headings split into several parts). */
+  sentence: string | null
+  /** The repeated block this element is an item of (or inside). */
+  item: { listId: string; key: string; index: number; count: number; min: number; max: number; label: string; itemLabel: string; why: string; variants: string[] } | null
+  /** The repeated block this element is itself the container of. */
+  listbox: { listId: string; count: number; min: number; max: number; label: string; itemLabel: string; why: string; variants: string[] } | null
+}
+
+const FRIENDLY: Record<string, string> = { H1: "Heading", H2: "Heading", H3: "Heading", H4: "Heading", H5: "Heading", P: "Text", A: "Link", BUTTON: "Button", IMG: "Image", LI: "List item", UL: "List", OL: "List", SPAN: "Text", SECTION: "Section", FIGURE: "Figure", NAV: "Links", HEADER: "Header", ASIDE: "Side box", LABEL: "Label", DIV: "Box", DT: "Label", DD: "Value", SUMMARY: "Summary", BLOCKQUOTE: "Quote" }
+
+/** A plain-language name for any element (hand-prepared ones carry their own). */
+export function friendlyLabel(el: HTMLElement): string {
+  if (el.dataset.veLabel) return el.dataset.veLabel
+  const text = (el.textContent ?? "").replace(/\s+/g, " ").trim()
+  const kind = FRIENDLY[el.tagName] ?? "Element"
+  if (el.tagName === "IMG") return `Image${(el as HTMLImageElement).alt ? `: ${(el as HTMLImageElement).alt.slice(0, 36)}` : ""}`
+  return text ? `${kind}: “${text.slice(0, 36)}${text.length > 36 ? "…" : ""}”` : kind
+}
+
+/** Text staff may retype: hand-prepared text, or auto-prepared elements whose content is only text right now. */
+function textEditable(el: HTMLElement) {
+  if (el.dataset.veLock === "content" || el.dataset.veLock === "all") return false
+  const kind = el.dataset.veKind
+  if (kind === "text" || kind === "button") return true
+  if (el.dataset.veT === undefined) return false
+  return Array.from(el.childNodes).every((n) => n.nodeType === Node.TEXT_NODE || n.nodeType === Node.COMMENT_NODE) && Boolean(el.textContent?.trim())
 }
 
 const OVERLAY_CSS = `
@@ -47,7 +97,6 @@ html.vex-dragging,html.vex-dragging *{user-select:none!important;-webkit-user-se
 `
 
 const HANDLES: Handle[] = ["nw", "n", "ne", "e", "se", "s", "sw", "w"]
-const TEXT_KINDS = new Set(["text", "button"])
 
 export class Canvas {
   private doc!: Document
@@ -190,14 +239,51 @@ export class Canvas {
   }
 
   /** Facts about an element the inspector shows: kind, label, lock, note and its current computed style. */
-  describe(id: string) {
+  describe(id: string): ElementFacts | null {
     const el = this.element(id)
     if (!el || !this.win) return null
+    // A lock comes from the site's rules (also enforced by the server) or from the coded markup: a pinned scroll scene
+    // marks its whole container, and everything inside inherits the lock and its explanation.
+    const lockEl = el.closest<HTMLElement>("[data-ve-lock]")
+    const lockAttr = lockEl?.dataset.veLock as ElementFacts["lock"] | undefined
+    const rule = this.callbacks.locked(id)
+    const lock = rule?.lock ?? (lockAttr && (lockAttr === "geometry" || lockAttr === "all" || el.dataset.veLock === "content") ? lockAttr : null)
+    const note = [el.dataset.veNote ?? (lock && !rule ? lockEl?.dataset.veNote : undefined), rule?.why].filter(Boolean).join(" ")
+    const editable = textEditable(el) && lock !== "content" && lock !== "all"
+    const group = el.dataset.veGroup
+    const sentence = group
+      ? Array.from(this.doc.querySelectorAll<HTMLElement>(`[data-ve-group="${CSS.escape(group)}"]`)).map((p) => p.textContent?.trim()).filter(Boolean).join(" ")
+      : null
+    const itemEl = el.closest<HTMLElement>("[data-ve-item]")
+    const boxOfItem = itemEl ? (itemEl.parentElement?.closest<HTMLElement>("[data-ve-listbox]") ?? null) : null
+    const listFacts = (box: HTMLElement, listId: string) => ({
+      listId,
+      count: box.querySelectorAll(`:scope [data-ve-list="${CSS.escape(listId)}"][data-ve-item]`).length,
+      min: Number(box.dataset.veListMin ?? 0),
+      max: Number(box.dataset.veListMax ?? 99),
+      label: box.dataset.veLabel ?? "List",
+      itemLabel: box.dataset.veListItem ?? "item",
+      why: box.dataset.veListWhy ?? "",
+      variants: (box.dataset.veListVariants ?? "").split(",").filter(Boolean),
+    })
+    let item: ElementFacts["item"] = null
+    if (itemEl && boxOfItem && itemEl.dataset.veList) {
+      const facts = listFacts(boxOfItem, itemEl.dataset.veList)
+      const siblings = Array.from(boxOfItem.querySelectorAll<HTMLElement>(`[data-ve-list="${CSS.escape(itemEl.dataset.veList)}"][data-ve-item]`))
+      item = { ...facts, key: itemEl.dataset.veItem!, index: siblings.indexOf(itemEl) }
+    }
+    const listbox = el.dataset.veListbox ? listFacts(el, el.dataset.veListbox) : null
     return {
-      kind: el.dataset.veKind ?? "box",
-      label: el.dataset.veLabel ?? id,
-      locked: el.dataset.veLock === "content",
-      note: el.dataset.veNote ?? "",
+      kind: el.tagName === "IMG" || el.dataset.veKind === "image" ? "image" : editable ? (el.dataset.veKind === "button" ? "button" : "text") : (el.dataset.veKind ?? "box"),
+      label: friendlyLabel(el),
+      auto: el.dataset.veA !== undefined,
+      lock,
+      textEditable: editable,
+      max: this.callbacks.maxText(id) ?? (el.dataset.veMax ? Number(el.dataset.veMax) : null),
+      sentence: sentence && sentence !== el.textContent?.trim() ? sentence : null,
+      item,
+      listbox,
+      note,
       text: el.textContent ?? "",
       image: (el.tagName === "IMG" ? (el as HTMLImageElement) : el.querySelector("img"))?.getAttribute("src") ?? "",
       alt: (el.tagName === "IMG" ? (el as HTMLImageElement) : el.querySelector("img"))?.alt ?? "",
@@ -210,9 +296,18 @@ export class Canvas {
     }
   }
 
+  private revealed: string | null = null
+
   select(id: string | null) {
     this.doc?.querySelectorAll("[data-vex-selected]").forEach((el) => el.removeAttribute("data-vex-selected"))
     this.selectedId = id
+    const facts = id ? this.describe(id) : null
+    this.geometryLocked = facts?.lock === "geometry" || facts?.lock === "all"
+    if (id && id !== this.revealed && this.reveal(id)) {
+      this.revealed = id
+      // The answer opens over a short transition; select again once it is laid out.
+      setTimeout(() => this.selectedId === id && this.select(id), 450)
+    }
     const el = id ? this.element(id) : null
     if (el) {
       el.setAttribute("data-vex-selected", "")
@@ -221,7 +316,8 @@ export class Canvas {
       grip.className = "vex-grip"
       grip.textContent = "✥"
       const label = this.doc.createElement("span")
-      label.textContent = `${el.dataset.veLabel ?? id}${el.dataset.veLock ? " · 🔒 text" : ""}`
+      const lock = this.describe(id!)?.lock
+      label.textContent = `${friendlyLabel(el)}${lock === "content" ? " · 🔒 text" : lock === "geometry" ? " · 🔒 position" : lock === "all" ? " · 🔒 locked" : ""}`
       this.tag.appendChild(grip)
       this.tag.appendChild(label)
     }
@@ -246,7 +342,28 @@ export class Canvas {
   }
 
   scrollTo(id: string) {
+    this.reveal(id)
     this.element(id)?.scrollIntoView({ block: "center", behavior: "smooth" })
+  }
+
+  /**
+   * Opens a closed item (a question whose answer is folded away) so its hidden parts can be edited: clicks the
+   * item's own toggle, exactly as a visitor would. Returns true when something was opened.
+   */
+  reveal(id: string): boolean {
+    const el = this.element(id)
+    if (!el) return false
+    // Selecting anything in a closed item (its question, say) opens it, so its answer can be clicked next.
+    const toggle = el.closest<HTMLElement>("[data-ve-item]")?.querySelector<HTMLElement>('[aria-expanded="false"]')
+    if (!toggle) return false
+    // The editor normally swallows clicks on the page; let this one through to the item's own toggle.
+    this.passClick = true
+    try {
+      toggle.click()
+    } finally {
+      this.passClick = false
+    }
+    return true
   }
 
   /* ---------- overlay drawing ---------- */
@@ -269,6 +386,8 @@ export class Canvas {
     return r
   }
 
+  private geometryLocked = false
+
   private paint() {
     this.place(this.hoverBox, this.hovered && this.hovered !== this.element(this.selectedId ?? "") ? this.hovered : null)
     const sel = this.selectedId ? this.element(this.selectedId) : null
@@ -282,7 +401,7 @@ export class Canvas {
       const [fx, fy] = at[h.dataset.h as Handle]
       h.style.left = `${fx * r.width}px`
       h.style.top = `${fy * r.height}px`
-      h.style.display = this.editing ? "none" : "block"
+      h.style.display = this.editing || this.geometryLocked ? "none" : "block"
     })
   }
 
@@ -319,6 +438,8 @@ export class Canvas {
     if (handle) kind = handle.dataset.h as Handle
     else if (onTag || (el === selected && el)) kind = "move"
     if (!kind) return
+    const lock = this.describe(this.selectedId)?.lock
+    if (lock === "geometry" || lock === "all") return
     const geo = this.callbacks.geometryOf(this.selectedId)
     const inline = this.win.getComputedStyle(selected).display === "inline"
     this.gesture = {
@@ -409,7 +530,12 @@ export class Canvas {
     }
   }
 
+  /** "Interact" mode: clicks reach the page (open accordions, tabs) instead of selecting. */
+  interactive = false
+  private passClick = false
+
   private click(event: MouseEvent) {
+    if (this.interactive || this.passClick) return
     const node = event.target as HTMLElement
     if (node.closest?.("#vex-overlay")) return
     if (this.editing && this.editing.contains(node)) return
@@ -429,7 +555,8 @@ export class Canvas {
     if (!el) return
     event.preventDefault()
     event.stopPropagation()
-    if (!TEXT_KINDS.has(el.dataset.veKind ?? "") || el.dataset.veLock === "content") return
+    const facts = this.describe(el.dataset.ve!)
+    if (!facts?.textEditable) return
     this.startEditing(el)
   }
 
@@ -497,11 +624,13 @@ export class Canvas {
     const d = delta[event.key]
     if (d) {
       event.preventDefault()
+      const lock = this.describe(this.selectedId)?.lock
+      if (lock === "geometry" || lock === "all") return
       const geo = this.callbacks.geometryOf(this.selectedId)
       this.callbacks.onGeometry(this.selectedId, { x: (geo.x ?? 0) + d[0], y: (geo.y ?? 0) + d[1] }, true)
     } else if (event.key === "Enter") {
       const el = this.element(this.selectedId)
-      if (el && TEXT_KINDS.has(el.dataset.veKind ?? "") && el.dataset.veLock !== "content") {
+      if (el && this.describe(this.selectedId)?.textEditable) {
         event.preventDefault()
         this.startEditing(el)
       }

@@ -1,12 +1,4 @@
-import { assertEditablePath, errorResponse, requireStaff, versions } from "@/ve/server"
+import { versionsRoute } from "@/ve/core/api"
 
-/** GET ?path=…: the page's history, newest first. */
-export async function GET(request: Request) {
-  try {
-    await requireStaff(request)
-    const path = assertEditablePath(new URL(request.url).searchParams.get("path"))
-    return Response.json({ versions: await versions(path) }, { headers: { "cache-control": "no-store" } })
-  } catch (error) {
-    return errorResponse(error)
-  }
-}
+/** Visual editor API (shared handler in ve/core/api.ts). */
+export const { GET } = versionsRoute

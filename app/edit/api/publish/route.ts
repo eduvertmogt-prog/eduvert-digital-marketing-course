@@ -1,13 +1,4 @@
-import { assertEditablePath, assertSameOrigin, errorResponse, publish, requireStaff } from "@/ve/server"
+import { publishRoute } from "@/ve/core/api"
 
-/** Publish the saved draft (publishers only). */
-export async function POST(request: Request) {
-  try {
-    assertSameOrigin(request)
-    const staff = await requireStaff(request, true)
-    const body = (await request.json()) as { path?: unknown; rev?: unknown }
-    return Response.json(await publish(staff, assertEditablePath(body.path), Number(body.rev)))
-  } catch (error) {
-    return errorResponse(error)
-  }
-}
+/** Visual editor API (shared handler in ve/core/api.ts). */
+export const { POST } = publishRoute

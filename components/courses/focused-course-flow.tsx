@@ -6,8 +6,8 @@ import { CourseDemoLink, StickyCourseDemo } from "@/components/courses/course-de
 import { focusedCourseContent } from "@/components/courses/focused-course-content"
 import { feeForSlug } from "@/components/program-fees"
 import { coursesHref } from "@/components/site-nav"
-import type { PageDoc } from "@/ve/schema"
-import { ve, veText } from "@/ve/attrs"
+import type { PageDoc } from "@/ve/core/schema"
+import { ve, veText } from "@/ve/core/attrs"
 
 const heroDemoId = "course-hero-demo"
 const bookingId = "course-booking"

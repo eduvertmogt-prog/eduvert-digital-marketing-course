@@ -3,7 +3,7 @@
 import { Fragment, useState } from "react"
 import type { FaqItem } from "@/components/programs/program-content"
 
-export function PageFaq({ id, headingId, eyebrow, title, intro, questions, groupHeadings, canvas }: PageFaqProps) {
+export function PageFaq({ id, headingId, eyebrow, title, intro, questions, groupHeadings, canvas, listAttrs }: PageFaqProps) {
   const [openId, setOpenId] = useState(questions[0].id)
 
   return (
@@ -17,7 +17,7 @@ export function PageFaq({ id, headingId, eyebrow, title, intro, questions, group
           {intro ? <p className="eduvert-body text-eduvert-text-secondary">{intro}</p> : null}
         </div>
         <div className="min-w-0 min-[1100px]:flex-1">
-          <div className="border-t border-eduvert-border-subtle">
+          <div className="border-t border-eduvert-border-subtle" {...listAttrs}>
             {questions.map((question) => {
               const isOpen = question.id === openId
               return (
@@ -27,7 +27,7 @@ export function PageFaq({ id, headingId, eyebrow, title, intro, questions, group
                       {groupHeadings[question.id]}
                     </h3>
                   ) : null}
-                  <div className="border-b border-eduvert-border-subtle">
+                  <div className="border-b border-eduvert-border-subtle" {...question.veItem}>
                     <button
                       type="button"
                       aria-expanded={isOpen}
@@ -35,12 +35,17 @@ export function PageFaq({ id, headingId, eyebrow, title, intro, questions, group
                       onClick={() => setOpenId(question.id)}
                       className="flex w-full items-center gap-3 py-[18px] text-left"
                     >
-                      <span className={`min-w-0 flex-1 eduvert-body font-eduvert-600 ${isOpen ? "text-eduvert-action-primary" : "text-eduvert-text-primary"}`}>
+                      <span className={`min-w-0 flex-1 eduvert-body font-eduvert-600 ${isOpen ? "text-eduvert-action-primary" : "text-eduvert-text-primary"}`} {...question.veQuestion}>
                         {question.question}
                       </span>
                       <FaqIcon isOpen={isOpen} />
                     </button>
-                    {isOpen ? (
+                    {question.veAnswer ? (
+                      // Editable FAQs keep every answer in the page (hidden while closed) so the editor can reach it.
+                      <p id={`${id}-${question.id}`} hidden={!isOpen} className="max-w-[680px] pb-[18px] eduvert-body text-eduvert-text-secondary" {...question.veAnswer}>
+                        {question.answer}
+                      </p>
+                    ) : isOpen ? (
                       <p id={`${id}-${question.id}`} className="max-w-[680px] pb-[18px] eduvert-body text-eduvert-text-secondary">
                         {question.answer}
                       </p>
@@ -70,7 +75,9 @@ interface PageFaqProps {
   eyebrow?: string
   title: string
   intro?: string
-  questions: FaqItem[]
+  questions: (FaqItem & { veItem?: Record<string, string>; veQuestion?: Record<string, string>; veAnswer?: Record<string, string> })[]
   groupHeadings?: Record<string, string>
   canvas?: boolean
+  /** Visual-editor attributes for the list of questions (editable FAQs only). */
+  listAttrs?: Record<string, string>
 }

@@ -2,25 +2,22 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { CourseDetailPage } from "@/components/courses/course-detail-page"
 import { getCourseBySlug } from "@/components/courses/course-data"
-import { docForPage } from "@/ve/server"
-import { VeStyles } from "@/ve/styles"
+import { vePage } from "@/ve/core/page"
+import { getVeDoc } from "@/ve/core/runtime-server"
+import { docForPage, seoMetadata } from "@/ve/core/server"
 
 const PATH = "/seo-course-in-navi-mumbai"
 const course = getCourseBySlug("seo-course-in-navi-mumbai")
 
-export const metadata: Metadata = {
-  title: course ? `${course.title} · EduVert` : "EduVert",
-  description: course?.description,
+export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }): Promise<Metadata> {
+  const { doc } = await docForPage(PATH, await searchParams)
+  return seoMetadata(doc, { title: course ? `${course.title} · EduVert` : "EduVert", description: course?.description })
 }
 
-export default async function SeoCoursePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+function SeoCoursePage() {
   if (!course) notFound()
-  // Visitors get the published edits (one KV read); signed-in staff opening ?ve=edit get the saved draft.
-  const { doc, editing } = await docForPage(PATH, await searchParams)
-  return (
-    <>
-      <VeStyles doc={doc} editing={editing} />
-      <CourseDetailPage course={course} doc={doc} />
-    </>
-  )
+  return <CourseDetailPage course={course} doc={getVeDoc()} />
 }
+
+// Visitors get the published edits (one KV read); signed-in staff in the editor get the saved draft.
+export default vePage({ path: PATH }, SeoCoursePage)
