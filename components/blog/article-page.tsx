@@ -177,7 +177,7 @@ function ArticleLinkView({ inline }: { inline: Extract<ArticleInline, { type: "l
   )
 }
 
-function RelatedArticles({ related }: { related: RelatedArticle[] }) {
+export function RelatedArticles({ related }: { related: RelatedArticle[] }) {
   if (related.length === 0) return null
   return (
     <section aria-labelledby="related-articles-heading" className="bg-eduvert-canvas-warm">
@@ -197,7 +197,7 @@ function RelatedArticles({ related }: { related: RelatedArticle[] }) {
   )
 }
 
-function PracticeCta() {
+export function PracticeCta() {
   return (
     <section aria-labelledby="article-cta-heading" className="bg-eduvert-canvas-warm">
       <div className="mx-auto w-full max-w-[1440px] px-6 pb-12 min-[1100px]:px-10 min-[1100px]:pb-20 min-[1440px]:px-[120px]">

@@ -20,4 +20,4 @@ function SeoCoursePage() {
 }
 
 // Visitors get the published edits (one KV read); signed-in staff in the editor get the saved draft.
-export default vePage({ path: PATH }, SeoCoursePage)
+export default vePage({ path: PATH, template: "course" }, SeoCoursePage)

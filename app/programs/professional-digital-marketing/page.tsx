@@ -11,13 +11,15 @@ import { flagshipQuestions } from "@/components/programs/program-content"
 import { ProgramHero } from "@/components/programs/program-hero"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
+import { vePage } from "@/ve/core/page"
+import { docForPage, seoOverrides } from "@/ve/core/server"
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Professional Digital Marketing Program with AI · EduVert",
   description: "Learn digital marketing with AI in four months. Explore seven modules, live campaigns, a capstone, certification, and placement support in Navi Mumbai or live online.",
 }
 
-export default function ProfessionalDigitalMarketingPage() {
+function ProfessionalDigitalMarketingPage() {
   return (
     <>
       <SiteHeader />
@@ -50,3 +52,13 @@ export default function ProfessionalDigitalMarketingPage() {
     </>
   )
 }
+
+
+/** Search and sharing fields staff set in the editor, over the coded ones. */
+export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }): Promise<Metadata> {
+  const { doc } = await docForPage("/programs/professional-digital-marketing", await searchParams)
+  return { ...metadata, ...seoOverrides(doc) }
+}
+
+// Visitors get the published edits (one KV read); signed-in staff in the editor get the draft.
+export default vePage({ path: "/programs/professional-digital-marketing" }, ProfessionalDigitalMarketingPage)

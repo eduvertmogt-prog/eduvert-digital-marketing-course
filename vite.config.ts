@@ -15,6 +15,8 @@ const VE_EXCLUDE = [
   "components/mobile-menu.tsx",
   "components/demo-dialog.tsx",
   "components/attribution-capture.tsx",
+  // The enquiry form sends to the CRM: its fields, wording and validation stay in code.
+  "components/contact/contact-form.tsx",
 ];
 
 export default defineConfig({

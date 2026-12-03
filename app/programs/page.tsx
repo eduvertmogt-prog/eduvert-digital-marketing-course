@@ -7,13 +7,15 @@ import { programQuestions } from "@/components/programs/program-content"
 import { ProgramsHero } from "@/components/programs/programs-hero"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
+import { vePage } from "@/ve/core/page"
+import { docForPage, seoOverrides } from "@/ve/core/server"
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Programs · EduVert",
   description: "Explore practical Digital Marketing and Data Analytics courses designed around hands-on learning, real projects, and expert guidance.",
 }
 
-export default function ProgramsPage() {
+function ProgramsPage() {
   return (
     <>
       <SiteHeader />
@@ -34,3 +36,13 @@ export default function ProgramsPage() {
     </>
   )
 }
+
+
+/** Search and sharing fields staff set in the editor, over the coded ones. */
+export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }): Promise<Metadata> {
+  const { doc } = await docForPage("/programs", await searchParams)
+  return { ...metadata, ...seoOverrides(doc) }
+}
+
+// Visitors get the published edits (one KV read); signed-in staff in the editor get the draft.
+export default vePage({ path: "/programs" }, ProgramsPage)

@@ -12,8 +12,9 @@ import { QuestionsBand } from "@/components/questions-band"
 import { SiteFooter } from "@/components/site-footer"
 import { WhatYouLearn } from "@/components/what-you-learn"
 import { WhyEduvert } from "@/components/why-eduvert"
+import { vePage } from "@/ve/core/page"
 
-export default function Home() {
+function Home() {
   return (
     <>
       <SiteHeader />
@@ -35,3 +36,7 @@ export default function Home() {
     </>
   )
 }
+
+
+// Visitors get the published edits (one KV read); signed-in staff in the editor get the draft.
+export default vePage({ path: "/" }, Home)

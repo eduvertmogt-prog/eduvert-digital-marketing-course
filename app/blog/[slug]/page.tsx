@@ -4,13 +4,28 @@ import { ArticlePage, articlePageDescription } from "@/components/blog/article-p
 import { getArticle, getArticleSlugs, getRelatedArticles } from "@/components/blog/articles"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
+import { postFromDoc } from "@/ve/core/post"
+import { docForKey, pageKey, seoOverrides } from "@/ve/core/server"
+import { VeStyles } from "@/ve/core/styles"
+import { PostArticle } from "@/ve/post-article"
 
+/**
+ * A blog post. Visitors see the version published from the editor if there is one (one KV read), otherwise the coded
+ * article. Posts written in the editor exist only as editor documents. Signed-in staff in the editor see the draft.
+ */
 export function generateStaticParams() {
   return getArticleSlugs().map((slug) => ({ slug }))
 }
 
-export async function generateMetadata({ params }: BlogArticleRouteProps): Promise<Metadata> {
+const key = (slug: string) => pageKey(`/blog/${slug}`)
+
+export async function generateMetadata({ params, searchParams }: BlogArticleRouteProps): Promise<Metadata> {
   const { slug } = await params
+  const { doc } = await docForKey(key(slug), await searchParams)
+  if (doc) {
+    const post = postFromDoc(doc)
+    return { title: `${post.title} · EduVert`, description: post.summary, ...seoOverrides(doc) }
+  }
   const article = getArticle(slug)
   if (!article) return { title: "Article · EduVert" }
   return {
@@ -19,16 +34,20 @@ export async function generateMetadata({ params }: BlogArticleRouteProps): Promi
   }
 }
 
-export default async function BlogArticleRoute({ params }: BlogArticleRouteProps) {
+export default async function BlogArticleRoute({ params, searchParams }: BlogArticleRouteProps) {
   const { slug } = await params
-  const article = getArticle(slug)
-  if (!article) notFound()
-
+  const { doc, mode } = await docForKey(key(slug), await searchParams)
+  const article = getArticle(slug) ?? null
+  // The publishing checks compare a draft with the original: the coded article, or a new post's starting layout.
+  const showPost = doc !== null || (mode === "check-base" && !article)
+  if (!showPost && !article) notFound()
+  const related = getRelatedArticles(article?.relatedSlugs ?? [])
   return (
     <>
       <SiteHeader />
       <main>
-        <ArticlePage article={article} related={getRelatedArticles(article.relatedSlugs)} />
+        {mode !== "live" ? <VeStyles doc={doc} editing mode={mode} /> : <VeStyles doc={doc} />}
+        {showPost ? <PostArticle doc={doc} coded={article} related={related} editing={mode === "edit"} /> : <ArticlePage article={article!} related={related} />}
       </main>
       <SiteFooter />
     </>
@@ -37,4 +56,5 @@ export default async function BlogArticleRoute({ params }: BlogArticleRouteProps
 
 interface BlogArticleRouteProps {
   params: Promise<{ slug: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }

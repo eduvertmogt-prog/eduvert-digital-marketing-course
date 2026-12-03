@@ -65,23 +65,54 @@ export interface DocEntry {
   usedBy?: string[]
 }
 
+/**
+ * The four course pages render one coded design (components/courses/course-detail-page.tsx). Its element ids start
+ * with "seo." because the SEO course page was prepared first; they are the same on every course page.
+ */
+const COURSE_RULES: DocRules = {
+  elements: { "seo.hero.price": FEE_LOCK },
+  lists: {
+    "seo.practical": LISTS.practical,
+    "seo.faqs": LISTS.faqs,
+    "seo.curriculum": LISTS.curriculum,
+    "seo.curriculum.*.topics": LISTS.topics,
+    "seo.tools": LISTS.tools,
+    "seo.audience": LISTS.audience,
+  },
+}
+const COURSES = [
+  { path: "/seo-course-in-navi-mumbai", title: "SEO course" },
+  { path: "/sem-course", title: "SEM course" },
+  { path: "/smm-course", title: "Social media marketing course" },
+  { path: "/data-analytics-python", title: "Data analytics with Python course" },
+]
+/** Coded pages prepared for the editor (every element is prepared by the build plugin; see vite.config.ts). */
+const PAGES: { path: string; title: string; group: string }[] = [
+  { path: "/", title: "Home page", group: "Main pages" },
+  { path: "/programs", title: "Programs", group: "Main pages" },
+  { path: "/programs/professional-digital-marketing", title: "Professional Digital Marketing program", group: "Main pages" },
+  { path: "/about", title: "About", group: "Main pages" },
+  { path: "/contact", title: "Contact", group: "Main pages" },
+  { path: "/batches", title: "Batches", group: "Main pages" },
+  { path: "/placements", title: "Placements", group: "Main pages" },
+  { path: "/testimonials", title: "Testimonials", group: "Main pages" },
+  { path: "/blog", title: "Blog (list of articles)", group: "Main pages" },
+  { path: "/privacy-policy", title: "Privacy policy", group: "Policies" },
+  { path: "/terms-and-conditions", title: "Terms and conditions", group: "Policies" },
+  { path: "/cancellation-policy", title: "Cancellation policy", group: "Policies" },
+  { path: "/return-refund-policy", title: "Return and refund policy", group: "Policies" },
+]
+
 const docs: Record<string, DocEntry> = {
-  "page:/seo-course-in-navi-mumbai": {
-    kind: "fixed",
-    title: "SEO course",
-    path: "/seo-course-in-navi-mumbai",
-    group: "Course pages",
-    rules: {
-      elements: { "seo.hero.price": FEE_LOCK },
-      lists: {
-        "seo.practical": LISTS.practical,
-        "seo.faqs": LISTS.faqs,
-        "seo.curriculum": LISTS.curriculum,
-        "seo.curriculum.*.topics": LISTS.topics,
-        "seo.tools": LISTS.tools,
-        "seo.audience": LISTS.audience,
-      },
-    },
+  ...Object.fromEntries(PAGES.map((p) => [`page:${p.path}`, { kind: "fixed" as const, title: p.title, path: p.path, group: p.group }])),
+  ...Object.fromEntries(COURSES.map((c) => [`page:${c.path}`, { kind: "fixed" as const, title: c.title, path: c.path, group: "Course pages", template: "course", rules: COURSE_RULES }])),
+  "template:course": {
+    kind: "template",
+    title: "Course page design (shared by 4 courses)",
+    path: COURSES[0].path,
+    group: "Shared templates",
+    usedBy: COURSES.map((c) => c.path),
+    rules: { elements: { "*": { lock: "content", why: "This is the shared course design: change colours, sizes and spacing here for every course page. Words, lists and photos are edited on each course page." } } },
   },
 }
 
@@ -94,7 +125,8 @@ export const SITE_RULES = {
   /** Pages staff build from the section library live under this address. */
   composedPrefix: "/p",
   composedRules: { sections: { allowed: SECTION_ORDER, max: 30 } } satisfies DocRules,
-  postRules: {} satisfies DocRules,
+  /** Blog posts made or imported in the editor live under this address (rules: ve/core/post.ts). */
+  postPrefix: "/blog",
   /** Addresses staff can never take for a new page. */
   reservedPaths: ["/edit", "/media", "/api", "/admin", "/_next"],
 }

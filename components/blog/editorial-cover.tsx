@@ -1,4 +1,5 @@
-export function EditorialCover({ title, category, variant }: EditorialCoverProps) {
+/** `attrs`: extra attributes for the cover's own element (the visual editor marks it so staff can replace it). */
+export function EditorialCover({ title, category, variant, attrs }: EditorialCoverProps & { attrs?: Record<string, string> }) {
   const tint = coverTints[category] ?? "bg-eduvert-tint-soft-blue"
   if (variant === "card") {
     return (
@@ -9,7 +10,7 @@ export function EditorialCover({ title, category, variant }: EditorialCoverProps
     )
   }
   return (
-    <div className={`flex min-h-[240px] flex-col justify-end gap-3 rounded-eduvert-16 px-6 py-8 min-[1100px]:min-h-[320px] min-[1100px]:px-10 min-[1100px]:py-10 ${tint}`} aria-hidden="true">
+    <div className={`flex min-h-[240px] flex-col justify-end gap-3 rounded-eduvert-16 px-6 py-8 min-[1100px]:min-h-[320px] min-[1100px]:px-10 min-[1100px]:py-10 ${tint}`} aria-hidden="true" {...attrs}>
       <p className="eduvert-body font-eduvert-700 text-eduvert-action-primary">{category}</p>
       <p className="max-w-[860px] eduvert-h2 tracking-[-0.02em] text-eduvert-text-primary">{title}</p>
     </div>

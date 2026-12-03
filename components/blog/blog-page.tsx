@@ -3,6 +3,8 @@ import { getArticle, portfolioArticle } from "@/components/blog/articles"
 import { formatArticleDate } from "@/components/blog/format-article-date"
 import { journalArticles } from "@/components/blog/journal"
 import { coursesHref } from "@/components/site-nav"
+import type { RelatedArticle } from "@/components/blog/article-types"
+import type { PostSummary } from "@/ve/core/server"
 
 const articlesWithBanners = journalArticles.map(article => {
   if (article.featuredImage) return article
@@ -10,8 +12,30 @@ const articlesWithBanners = journalArticles.map(article => {
   return { ...article, featuredImage: record?.featuredImage ?? record?.hero ?? article.featuredImage }
 })
 
-export function BlogPage() {
+/**
+ * `editorPosts`: posts published from the visual editor (ve/core/server.ts publishedPosts). An edited article replaces
+ * its coded card's words; a post written in the editor is added at the top.
+ */
+export function BlogPage({ editorPosts = [] }: { editorPosts?: PostSummary[] }) {
   const featured = portfolioArticle
+  const bySlug = new Map(editorPosts.map((p) => [p.slug, p]))
+  const card = (p: PostSummary): RelatedArticle => ({
+    slug: p.slug,
+    title: p.title,
+    category: p.category,
+    publishedOn: p.date,
+    summary: p.summary,
+    mark: "letters",
+    featuredImage: p.image ? { src: p.image.src, alt: p.image.alt, width: 1400, height: 820 } : null,
+  })
+  const coded = new Set(articlesWithBanners.map((a) => a.slug))
+  const articles: RelatedArticle[] = [
+    ...editorPosts.filter((p) => !coded.has(p.slug) && p.slug !== featured.slug).map(card),
+    ...articlesWithBanners.map((a) => {
+      const p = bySlug.get(a.slug)
+      return p ? { ...a, title: p.title, summary: p.summary, category: p.category, publishedOn: p.date, featuredImage: p.image ? card(p).featuredImage : a.featuredImage } : a
+    }),
+  ]
 
   return (
     <>
@@ -54,7 +78,7 @@ export function BlogPage() {
           </article>
         </div>
       </section>
-      <ArticleExplorer articles={articlesWithBanners} />
+      <ArticleExplorer articles={articles} />
       <section aria-labelledby="journal-cta-heading" className="bg-eduvert-canvas-warm">
         <div className="mx-auto w-full max-w-[1440px] px-6 pt-5 pb-12 min-[1100px]:px-10 min-[1100px]:pt-8 min-[1100px]:pb-16 min-[1440px]:px-[120px]">
           <div className="flex flex-col gap-6 rounded-eduvert-16 bg-eduvert-tint-yellow px-6 py-8 min-[1100px]:flex-row min-[1100px]:items-center min-[1100px]:justify-between min-[1100px]:px-12 min-[1100px]:py-11">
