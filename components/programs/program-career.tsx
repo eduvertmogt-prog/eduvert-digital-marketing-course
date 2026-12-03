@@ -1,8 +1,8 @@
 import { FeeFigure } from "@/components/fee-figure"
 import { programFees } from "@/components/program-fees"
 import { CounsellorActions } from "@/components/programs/counsellor-actions"
-import { careerSteps } from "@/components/programs/program-content"
 import { placementsHref } from "@/components/site-nav"
+import { careerSteps } from "@/components/programs/program-content"
 
 const careerPaths = [
   {

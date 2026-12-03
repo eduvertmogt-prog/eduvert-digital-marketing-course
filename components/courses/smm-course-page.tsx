@@ -1,4 +1,5 @@
 import { CourseBookingFee, CourseBookingSection, CourseCurriculumTopic, CoursePracticeExample, FocusedCourseComparison, FocusedCourseHero } from "@/components/courses/focused-course-flow"
+import { ToolsSection } from "@/components/tools/tools-section"
 import type { Course } from "@/components/courses/course-data"
 import { CounsellorActions } from "@/components/programs/counsellor-actions"
 import { counsellorActions, type FaqItem } from "@/components/programs/program-content"
@@ -97,24 +98,12 @@ function Tools({ course }: { course: Course }) {
   if (!course.tools.length) return null
 
   return (
-    <section aria-labelledby="smm-tools-heading" className="bg-eduvert-surface-white">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[26px] px-6 py-10 min-[1100px]:px-10 min-[1100px]:py-16 min-[1440px]:px-[120px]">
-        <div className="flex flex-col gap-3.5">
-          <p className="eduvert-support font-eduvert-700 text-eduvert-action-primary">SMM TOOLS</p>
-          <h2 id="smm-tools-heading" className="eduvert-h2 tracking-[-0.025em]">
-            Tools You’ll Explore
-          </h2>
-        </div>
-        <ul className="grid gap-5 min-[700px]:grid-cols-2 min-[1100px]:grid-cols-5">
-          {course.tools.map((tool, index) => (
-            <li key={tool.name} className={`flex min-h-[127px] flex-col justify-between gap-[7px] rounded-eduvert-12 px-4 py-5 ${toolTones[index % toolTones.length]}`}>
-              <p className="eduvert-h4 text-eduvert-text-primary">{tool.name}</p>
-              <p className="eduvert-support font-eduvert-500 text-eduvert-text-secondary">{tool.detail}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+    <ToolsSection
+      id="tools"
+      eyebrow={"SMM TOOLS"}
+      title="Tools & Platforms You’ll Learn"
+      tools={course.tools}
+    />
   )
 }
 
@@ -230,12 +219,4 @@ const practicalLabels = [
   { number: "01", label: "CALENDAR", detail: "Build content calendars" },
   { number: "02", label: "CAMPAIGN", detail: "Practice campaign creation" },
   { number: "03", label: "AUDIENCE", detail: "Work on audience targeting assignments" },
-]
-
-const toolTones = [
-  "bg-eduvert-tint-blue",
-  "bg-eduvert-tint-soft-blue",
-  "bg-eduvert-tint-yellow",
-  "bg-eduvert-tint-blue",
-  "bg-eduvert-tint-yellow",
 ]

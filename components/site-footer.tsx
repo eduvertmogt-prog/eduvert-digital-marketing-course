@@ -1,9 +1,13 @@
 import type { ReactNode } from "react"
+import { EnquiryBand } from "@/components/enquiry-band"
 import { SiteContactActions } from "@/components/site-contact-actions"
 import { dataCourseHref, flagshipProgramHref, phoneHref, primaryNavigation, semCourseHref, seoCourseHref, smmCourseHref } from "@/components/site-nav"
 
-export function SiteFooter() {
+/** `enquiry={false}` on pages whose hero already holds the enquiry form. */
+export function SiteFooter({ enquiry = true }: { enquiry?: boolean }) {
   return (
+    <>
+    {enquiry ? <EnquiryBand /> : null}
     <footer className="site-footer flex justify-center border-t border-eduvert-border-subtle bg-eduvert-surface-white px-6 pt-10 pb-11 min-[1100px]:px-10 min-[1100px]:pt-16 min-[1100px]:pb-9 min-[1440px]:px-[60px]">
       <div className="flex w-full max-w-[1200px] flex-col gap-6 min-[1100px]:gap-11">
         <div className="flex flex-col gap-6 min-[1100px]:flex-row min-[1100px]:items-start min-[1100px]:gap-8 min-[1440px]:gap-10">
@@ -48,6 +52,7 @@ export function SiteFooter() {
       </div>
       <SiteContactActions />
     </footer>
+    </>
   )
 }
 

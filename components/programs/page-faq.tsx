@@ -40,11 +40,11 @@ export function PageFaq({ id, headingId, eyebrow, title, intro, questions, group
                       </span>
                       <FaqIcon isOpen={isOpen} />
                     </button>
-                    {isOpen ? (
-                      <p id={`${id}-${question.id}`} className="max-w-[680px] pb-[18px] eduvert-body text-eduvert-text-secondary">
-                        {question.answer}
-                      </p>
-                    ) : null}
+                    <div id={`${id}-${question.id}`} className="faq-panel" data-open={isOpen} inert={!isOpen}>
+                      <div>
+                        <p className="max-w-[680px] pb-[18px] eduvert-body text-eduvert-text-secondary">{question.answer}</p>
+                      </div>
+                    </div>
                   </div>
                 </Fragment>
               )
@@ -58,8 +58,9 @@ export function PageFaq({ id, headingId, eyebrow, title, intro, questions, group
 
 function FaqIcon({ isOpen }: { isOpen: boolean }) {
   return (
-    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" className={`shrink-0 ${isOpen ? "text-eduvert-action-primary" : "text-eduvert-text-secondary"}`}>
-      <path d={isOpen ? "M4.5 10h11" : "M4.5 10h11M10 4.5v11"} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" data-open={isOpen} className={`faq-icon shrink-0 ${isOpen ? "text-eduvert-action-primary" : "text-eduvert-text-secondary"}`}>
+      <path d="M4.5 10h11" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path className="faq-icon-bar" d="M10 4.5v11" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   )
 }

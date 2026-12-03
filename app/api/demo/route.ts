@@ -75,7 +75,7 @@ function parseBody(body: unknown): DemoEnquiryInput | null {
     courseSlug: typeof b.courseSlug === "string" && b.courseSlug ? b.courseSlug.slice(0, 120) : undefined,
     courseLabel: typeof b.courseLabel === "string" && b.courseLabel ? b.courseLabel.slice(0, 200) : undefined,
     originPage: isContactBooking ? "/contact" : typeof b.originPage === "string" && b.originPage ? b.originPage.slice(0, 200) : undefined,
-    originForm: isContactBooking ? "contact-live-class v1" : "demo-dialog v1",
+    originForm: isContactBooking ? "contact-live-class v1" : "enquiry-form v1",
     message: isContactBooking && typeof b.message === "string" ? b.message.trim().slice(0, 1000) || undefined : undefined,
     liveClassSessionId,
   }

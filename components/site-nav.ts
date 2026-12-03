@@ -1,4 +1,5 @@
-export const demoHref = "/#book-a-free-demo"
+/** Every lead button points at the enquiry form on its own page (see EnquiryScroll). */
+export const demoHref = "#enquiry"
 export const liveClassSectionId = "live-class-demo"
 export const liveClassHref = `/#${liveClassSectionId}`
 export const phoneHref = "tel:+919619678085"

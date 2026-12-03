@@ -2,53 +2,30 @@ import type { ReactNode } from "react"
 import { FeeFigure } from "@/components/fee-figure"
 import type { Course } from "@/components/courses/course-data"
 import { CourseComparison } from "@/components/courses/course-comparison"
-import { CourseDemoLink, StickyCourseDemo } from "@/components/courses/course-demo-booking"
+import { StickyCourseDemo } from "@/components/courses/course-demo-booking"
+import { CourseHero } from "@/components/course-hero"
+import { enquiryFormId } from "@/components/enquiry-form"
 import { focusedCourseContent } from "@/components/courses/focused-course-content"
 import { feeForSlug } from "@/components/program-fees"
-import { coursesHref } from "@/components/site-nav"
 
-const heroDemoId = "course-hero-demo"
 const bookingId = "course-booking"
 const comparisonId = "course-comparison"
-const jumpLinks = [
-  { href: "#curriculum", label: "Curriculum" },
-  { href: `#${comparisonId}`, label: "Compare courses" },
-  { href: `#${bookingId}`, label: "Fees & booking" },
-]
 
 export function FocusedCourseHero({ course }: { course: Course }) {
   const content = focusedCourseContent[course.slug]
-  const fee = feeForSlug(course.slug)
-  const facts = [course.duration, course.learningMode].filter(Boolean).join(" · ")
+  const highlights = [course.duration, ...course.highlights].filter((item): item is string => Boolean(item)).slice(0, 5)
 
   return (
-    <section aria-labelledby="course-hero-heading" className="bg-eduvert-canvas-warm">
-      <div className="mx-auto grid w-full max-w-[1440px] gap-4 px-6 pt-6 pb-8 min-[1100px]:gap-6 min-[1100px]:px-10 min-[1100px]:pt-8 min-[1100px]:pb-12 min-[1440px]:px-[120px]">
-        <a href={coursesHref} className="w-fit eduvert-support font-eduvert-600 text-eduvert-link">← All Programs</a>
-        <div className="grid items-center gap-6 min-[1100px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] min-[1100px]:gap-12">
-          <div className="grid gap-3">
-            <h1 id="course-hero-heading" className="eduvert-h1 text-balance text-eduvert-text-primary">{course.title}</h1>
-            {facts ? <p className="eduvert-support font-eduvert-600 text-eduvert-action-primary">{facts}</p> : null}
-            <p className="max-w-[52ch] eduvert-body-large text-eduvert-text-secondary">{content.outcome}</p>
-          </div>
-          <div className="grid gap-3 rounded-eduvert-16 border border-eduvert-border-subtle bg-eduvert-surface-white p-4 min-[1100px]:p-6">
-            <div>
-              <p className="eduvert-h3 tabular-nums text-eduvert-text-primary">{fee?.total ?? "Ask for the current fee"}</p>
-              {fee ? <p className="eduvert-support text-eduvert-text-secondary">Total including GST</p> : null}
-            </div>
-            <CourseDemoLink id={heroDemoId} courseSlug={course.slug} courseLabel={course.title} label={content.demoLabel} />
-            <p className="eduvert-support text-eduvert-text-secondary">Share your details and EduVert will call to schedule your free session.</p>
-          </div>
-        </div>
-        <nav aria-label="On this page" className="flex flex-wrap gap-x-5 border-t border-eduvert-border-subtle pt-2">
-          {jumpLinks.map(({ href, label }) => (
-            <a key={href} href={href} className="inline-flex min-h-11 items-center eduvert-support font-eduvert-600 text-eduvert-link underline underline-offset-4">
-              {label}
-            </a>
-          ))}
-        </nav>
-      </div>
-    </section>
+    <CourseHero
+      headingId="course-hero-heading"
+      eyebrow={course.eyebrow}
+      title={course.title}
+      subtitle={content.outcome}
+      highlights={highlights}
+      location={course.learningMode ? `Navi Mumbai · ${course.learningMode}` : "Seawoods, Navi Mumbai"}
+      courseSlug={course.slug}
+      courseLabel={course.title}
+    />
   )
 }
 
@@ -106,12 +83,10 @@ export function CourseBookingFee({ slug }: { slug: string }) {
 }
 
 export function CourseBookingSection({ course, children }: { course: Course; children: ReactNode }) {
-  const fee = feeForSlug(course.slug)
-
   return (
     <>
       <div id={bookingId}>{children}</div>
-      {fee ? <StickyCourseDemo triggerId={heroDemoId} bookingId={bookingId} courseSlug={course.slug} courseLabel={course.title} total={fee.total} /> : null}
+      <StickyCourseDemo triggerId={enquiryFormId} bookingId={bookingId} courseSlug={course.slug} courseLabel={course.title} />
     </>
   )
 }

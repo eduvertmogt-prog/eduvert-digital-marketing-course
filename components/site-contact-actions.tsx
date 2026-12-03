@@ -1,11 +1,11 @@
-import { liveClassHref, phoneHref, whatsAppHref } from "@/components/site-nav"
+import { demoHref, phoneHref, whatsAppHref } from "@/components/site-nav"
 
 const actionClass = "flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-eduvert-8 px-2 eduvert-button min-[1100px]:justify-start min-[1100px]:px-4"
 
 export function SiteContactActions() {
   return (
     <nav className="site-contact-actions z-30" aria-label="Quick contact">
-      <a href={liveClassHref} className={`site-contact-start ${actionClass} bg-eduvert-action-primary text-eduvert-surface-white hover:bg-eduvert-action-hover min-[1100px]:hidden`}>
+      <a href={demoHref} className={`site-contact-start ${actionClass} bg-eduvert-action-primary text-eduvert-surface-white hover:bg-eduvert-action-hover min-[1100px]:hidden`}>
         Start Learning
       </a>
       <a href={phoneHref} className={`${actionClass} border border-eduvert-border-subtle bg-eduvert-surface-white text-eduvert-text-primary hover:bg-eduvert-tint-soft-blue`}>

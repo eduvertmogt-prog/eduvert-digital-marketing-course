@@ -1,5 +1,5 @@
 import { programBatches } from "@/components/programs/program-content"
-import { batchesHref } from "@/components/site-nav"
+import { demoHref } from "@/components/site-nav"
 
 export function ProgramBatches() {
   return (
@@ -32,7 +32,7 @@ export function ProgramBatches() {
             </ol>
             <div className="mt-4 flex flex-col gap-3 min-[1100px]:flex-row min-[1100px]:items-center min-[1100px]:justify-between">
               <p className="eduvert-support text-eduvert-text-secondary">Confirm current availability with EduVert.</p>
-              <a href={batchesHref} className="eduvert-button text-eduvert-link">View All Batches →</a>
+              <a href={demoHref} className="inline-flex min-h-11 items-center eduvert-button text-eduvert-link">Ask About the Next Batch →</a>
             </div>
           </div>
           <aside className="rounded-eduvert-16 bg-eduvert-tint-blue p-6 min-[1100px]:w-[300px] min-[1100px]:shrink-0 min-[1440px]:w-[400px]">

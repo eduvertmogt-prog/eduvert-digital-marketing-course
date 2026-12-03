@@ -1,5 +1,4 @@
 import { programSteps } from "@/components/programs/program-content"
-import { testimonialsHref } from "@/components/site-nav"
 
 export function PracticalLearning() {
   return (
@@ -37,7 +36,7 @@ export function PracticalLearning() {
                 “The live case studies are the real game changer.”
               </blockquote>
               <figcaption className="eduvert-support text-eduvert-text-secondary">
-                Vinay Kashid · <a href={testimonialsHref} className="text-eduvert-link underline underline-offset-4">Student review via Google</a>
+                Vinay Kashid · Student review on Google
               </figcaption>
             </figure>
           </aside>

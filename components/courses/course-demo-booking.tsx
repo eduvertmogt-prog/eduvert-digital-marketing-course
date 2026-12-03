@@ -12,9 +12,9 @@ interface CourseDemoLinkProps {
 }
 
 interface StickyCourseDemoProps extends Omit<CourseDemoLinkProps, "id"> {
+  /** The hero enquiry form: the bar shows once it has scrolled out of view. */
   triggerId: string
   bookingId: string
-  total: string
 }
 
 export function CourseDemoLink({ id, courseSlug, courseLabel, label = "Book a Demo Session" }: CourseDemoLinkProps) {
@@ -32,7 +32,7 @@ export function CourseDemoLink({ id, courseSlug, courseLabel, label = "Book a De
   )
 }
 
-export function StickyCourseDemo({ triggerId, bookingId, courseSlug, courseLabel, total }: StickyCourseDemoProps) {
+export function StickyCourseDemo({ triggerId, bookingId, courseSlug, courseLabel }: StickyCourseDemoProps) {
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
@@ -65,12 +65,8 @@ export function StickyCourseDemo({ triggerId, bookingId, courseSlug, courseLabel
 
   return (
     <div className="course-sticky-demo fixed inset-x-0 z-30 border-t border-eduvert-border-subtle bg-eduvert-surface-white px-4 py-2 min-[1100px]:hidden">
-      <div className="mx-auto flex max-w-md items-center gap-4">
-        <div className="shrink-0">
-          <p className="eduvert-body font-eduvert-700 text-eduvert-text-primary">{total}</p>
-          <p className="eduvert-support text-eduvert-text-secondary">Incl. GST</p>
-        </div>
-        <CourseDemoLink courseSlug={courseSlug} courseLabel={courseLabel} />
+      <div className="mx-auto flex max-w-md">
+        <CourseDemoLink courseSlug={courseSlug} courseLabel={courseLabel} label="Book a Free Demo" />
       </div>
     </div>
   )
