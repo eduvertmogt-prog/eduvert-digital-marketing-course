@@ -9,8 +9,11 @@ import { CounsellorActions } from "@/components/programs/counsellor-actions"
 import { counsellorActions } from "@/components/programs/program-content"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
+import type { PageDoc } from "@/ve/schema"
+import { ve, veText } from "@/ve/attrs"
 
-export function CourseDetailPage({ course }: { course: Course }) {
+/** `doc`: visual-editor overrides for this page (published, or the draft in edit mode). Only the SEO course uses it so far. */
+export function CourseDetailPage({ course, doc = null }: { course: Course; doc?: PageDoc | null }) {
   const facts = courseFacts(course)
   const questions = course.faqs.map((faq, index) => ({
     id: `${course.slug}-${index + 1}`,
@@ -30,8 +33,8 @@ export function CourseDetailPage({ course }: { course: Course }) {
           <DataAnalyticsPage course={course} questions={questions} />
         ) : (
           <>
-            <FocusedCourseHero course={course} />
-            <PracticalWork course={course} />
+            <FocusedCourseHero course={course} doc={doc} />
+            <PracticalWork course={course} doc={doc} />
             <Curriculum course={course} />
             <FocusedCourseComparison course={course} />
             <Tools course={course} />
@@ -58,24 +61,28 @@ export function CourseDetailPage({ course }: { course: Course }) {
   )
 }
 
-function PracticalWork({ course }: { course: Course }) {
+function PracticalWork({ course, doc }: { course: Course; doc: PageDoc | null }) {
   if (!course.practicalWork.length) return null
 
   return (
-    <section aria-labelledby="practical-work-heading" className="bg-eduvert-surface-white">
+    <section aria-labelledby="practical-work-heading" className="bg-eduvert-surface-white" {...ve("seo.practical.section", "box", "Practical work section")}>
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-6 py-10 min-[1100px]:px-10 min-[1100px]:py-16 min-[1440px]:px-[120px]">
         <div className="flex max-w-[640px] flex-col gap-3">
-          <p className="eduvert-support font-eduvert-700 text-eduvert-action-primary">PRACTICAL LEARNING</p>
-          <h2 id="practical-work-heading" className="eduvert-h2 tracking-[-0.025em]">
-            Put it into practice
+          <p className="eduvert-support font-eduvert-700 text-eduvert-action-primary" {...ve("seo.practical.kicker", "text", "Practical work label")}>
+            {veText(doc, "seo.practical.kicker", "PRACTICAL LEARNING")}
+          </p>
+          <h2 id="practical-work-heading" className="eduvert-h2 tracking-[-0.025em]" {...ve("seo.practical.title", "text", "Practical work heading")}>
+            {veText(doc, "seo.practical.title", "Put it into practice")}
           </h2>
         </div>
         <div className="grid gap-6 min-[1100px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] min-[1100px]:items-start min-[1100px]:gap-12">
           <ol className="grid gap-4">
             {course.practicalWork.map((item, index) => (
-              <li key={item} className="flex flex-col gap-3 border-t border-eduvert-border-subtle pt-5">
+              <li key={item} className="flex flex-col gap-3 border-t border-eduvert-border-subtle pt-5" {...ve(`seo.practical.item.${index + 1}`, "box", `Practical item ${index + 1}`)}>
                 <p className="eduvert-support font-eduvert-700 text-eduvert-action-primary">{formatNumber(index + 1)}</p>
-                <p className="eduvert-h4 text-eduvert-text-primary">{item}</p>
+                <p className="eduvert-h4 text-eduvert-text-primary" {...ve(`seo.practical.item.${index + 1}.text`, "text", `Practical item ${index + 1} text`)}>
+                  {veText(doc, `seo.practical.item.${index + 1}.text`, item)}
+                </p>
               </li>
             ))}
           </ol>

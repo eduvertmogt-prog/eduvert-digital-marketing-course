@@ -9,15 +9,17 @@ interface CourseDemoLinkProps {
   courseSlug: string
   courseLabel: string
   label?: string
+  /** Visual-editor attributes (data-ve…) for this button. */
+  veAttrs?: Record<string, string>
 }
 
-interface StickyCourseDemoProps extends Omit<CourseDemoLinkProps, "id"> {
+interface StickyCourseDemoProps extends Omit<CourseDemoLinkProps, "id" | "veAttrs"> {
   triggerId: string
   bookingId: string
   total: string
 }
 
-export function CourseDemoLink({ id, courseSlug, courseLabel, label = "Book a Demo Session" }: CourseDemoLinkProps) {
+export function CourseDemoLink({ id, courseSlug, courseLabel, label = "Book a Demo Session", veAttrs }: CourseDemoLinkProps) {
   return (
     <ButtonLink
       id={id}
@@ -26,6 +28,7 @@ export function CourseDemoLink({ id, courseSlug, courseLabel, label = "Book a De
       className="w-full px-5 min-[1100px]:w-fit"
       data-demo-course-slug={courseSlug}
       data-demo-course-label={courseLabel}
+      {...veAttrs}
     >
       {label}
     </ButtonLink>

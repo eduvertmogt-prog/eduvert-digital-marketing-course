@@ -22,6 +22,9 @@ export default defineConfig({
       CRM_OUTBOX_DRAIN_TOKEN: bindings.secret(),
       // Local testing only (a stand-in for Neon in front of a local Postgres). Leave unset when deployed.
       NEON_FETCH_ENDPOINT: bindings.secret(),
+      // Visual editor: published page documents (read on every page view; no database) and uploaded images.
+      VE_PUBLISHED: bindings.kv(),
+      VE_MEDIA: bindings.r2(),
     },
   }),
 });

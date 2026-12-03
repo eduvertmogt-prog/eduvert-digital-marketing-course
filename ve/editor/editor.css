@@ -1,0 +1,653 @@
+/* Visual editor UI (staff only, /edit). Same file in both sites; everything is scoped to .vex-* so the site's own
+   styles are untouched. Neutral colours on purpose: the page being edited is the only thing in the site's style. */
+
+.vex-app,
+.vex-signin,
+.vex-loading {
+  --vex-bg: #f3f4f6;
+  --vex-panel: #ffffff;
+  --vex-line: #e5e7eb;
+  --vex-ink: #111827;
+  --vex-muted: #6b7280;
+  --vex-accent: #3b5bfd;
+  --vex-accent-ink: #ffffff;
+  --vex-bar: #111827;
+  --vex-danger: #b42318;
+  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--vex-ink);
+  -webkit-font-smoothing: antialiased;
+}
+.vex-app *,
+.vex-signin * {
+  box-sizing: border-box;
+}
+.vex-loading {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  background: var(--vex-bg);
+}
+
+/* ---- sign-in ---- */
+.vex-signin {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 16px;
+  background: var(--vex-bg);
+}
+.vex-signin form {
+  display: grid;
+  gap: 14px;
+  width: min(360px, 100%);
+  padding: 28px;
+  border: 1px solid var(--vex-line);
+  border-radius: 12px;
+  background: var(--vex-panel);
+}
+.vex-signin h1 {
+  margin: 0 0 4px;
+  font-size: 22px;
+}
+.vex-signin label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.vex-signin input {
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font: inherit;
+}
+.vex-brand {
+  margin: 0;
+  color: var(--vex-muted);
+  font-weight: 600;
+}
+.vex-error {
+  margin: 0;
+  color: var(--vex-danger);
+}
+
+/* ---- app grid ---- */
+.vex-app {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  background: var(--vex-bg);
+}
+.vex-app.panel-closed {
+  grid-template-columns: 0 minmax(0, 1fr);
+}
+.vex-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 12px;
+  background: var(--vex-bar);
+  color: #fff;
+}
+.vex-bar-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.vex-logo {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--vex-accent);
+  font-weight: 700;
+  font-size: 12px;
+}
+.vex-devices {
+  padding: 3px;
+  border-radius: 9px;
+  background: #1f2937;
+}
+.vex-devices button {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #d1d5db;
+  font: inherit;
+  cursor: pointer;
+}
+.vex-devices button.on {
+  background: #fff;
+  color: var(--vex-ink);
+  font-weight: 600;
+}
+.vex-status {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--vex-line);
+  background: var(--vex-panel);
+  color: var(--vex-muted);
+}
+.vex-msg {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 4px 3px 10px;
+  border-radius: 6px;
+  font-weight: 500;
+}
+.vex-msg.ok {
+  background: #ecfdf3;
+  color: #067647;
+}
+.vex-msg.error {
+  background: #fef3f2;
+  color: var(--vex-danger);
+}
+.vex-msg.info {
+  background: #eff4ff;
+  color: #3538cd;
+}
+.vex-msg button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* ---- buttons ---- */
+.vex-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--vex-ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.vex-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.vex-btn.primary {
+  border-color: var(--vex-accent);
+  background: var(--vex-accent);
+  color: var(--vex-accent-ink);
+}
+.vex-btn.ghost {
+  border-color: #374151;
+  background: transparent;
+  color: #fff;
+}
+.vex-btn.danger {
+  border-color: #fda29b;
+  color: var(--vex-danger);
+}
+.vex-icon {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #374151;
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
+  font-size: 17px;
+  cursor: pointer;
+}
+.vex-icon:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.vex-history .vex-icon {
+  border-color: var(--vex-line);
+  color: var(--vex-ink);
+}
+.vex-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--vex-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.vex-link:disabled {
+  color: #9ca3af;
+  cursor: default;
+}
+.vex-link.danger {
+  color: var(--vex-danger);
+}
+.vex-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.vex-select {
+  height: 32px;
+  max-width: 100%;
+  padding: 0 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  background: #fff;
+  font: inherit;
+}
+.vex-select.dark {
+  border-color: #374151;
+  background: #1f2937;
+  color: #fff;
+}
+
+/* ---- left panel ---- */
+.vex-panel {
+  grid-column: 1;
+  grid-row: 3;
+  overflow: auto;
+  border-right: 1px solid var(--vex-line);
+  background: var(--vex-panel);
+}
+.panel-closed .vex-panel {
+  overflow: hidden;
+  border: 0;
+}
+.vex-panel-toggle {
+  display: none;
+}
+.vex-back {
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--vex-line);
+  background: #f9fafb;
+  color: var(--vex-accent);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.vex-nav {
+  padding: 14px;
+}
+.vex-nav h2,
+.vex-history h2 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+.vex-nav ul {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.vex-nav li button {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.vex-nav li button:hover {
+  background: #eef2ff;
+}
+.vex-nav li em {
+  color: var(--vex-muted);
+  font-style: normal;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.vex-muted {
+  margin: 0;
+  color: var(--vex-muted);
+}
+.vex-note {
+  margin: 0 14px 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fffaeb;
+  color: #93370d;
+}
+
+/* ---- inspector ---- */
+.vex-insp-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 14px 10px;
+}
+.vex-insp-head h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.vex-insp-kind {
+  margin: 0 0 2px;
+  color: var(--vex-muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.vex-insp-actions {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  align-content: start;
+}
+.vex-section {
+  border-top: 1px solid var(--vex-line);
+}
+.vex-section summary {
+  padding: 11px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.vex-section-body {
+  display: grid;
+  gap: 10px;
+  padding: 0 14px 14px;
+}
+.vex-row {
+  display: grid;
+  gap: 4px;
+}
+.vex-row-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  color: #374151;
+  font-weight: 600;
+  font-size: 12px;
+}
+.vex-row-label em {
+  color: #b54708;
+  font-style: normal;
+  font-weight: 500;
+}
+.vex-row-control {
+  min-width: 0;
+}
+.vex-grid4 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 10px;
+}
+.vex-number {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  background: #fff;
+}
+.vex-number input {
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font: inherit;
+}
+.vex-number i {
+  padding-right: 8px;
+  color: var(--vex-muted);
+  font-style: normal;
+}
+.vex-text,
+.vex-textarea {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  font: inherit;
+}
+.vex-textarea {
+  resize: vertical;
+}
+.vex-colour {
+  display: grid;
+  gap: 6px;
+}
+.vex-colour-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.vex-colour-row input[type="color"] {
+  width: 34px;
+  height: 32px;
+  padding: 2px;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  background: #fff;
+}
+.vex-colour-row input[type="text"] {
+  width: 96px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  font: inherit;
+}
+.vex-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.vex-swatches button {
+  width: 20px;
+  height: 20px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.vex-swatches button.on {
+  outline: 2px solid var(--vex-accent);
+  outline-offset: 1px;
+}
+.vex-choice {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  overflow: hidden;
+}
+.vex-choice button {
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-right: 1px solid #e5e7eb;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.vex-choice button:last-child {
+  border-right: 0;
+}
+.vex-choice button.on {
+  background: #eef2ff;
+  color: var(--vex-accent);
+  font-weight: 700;
+}
+.vex-thumb {
+  width: 100%;
+  max-height: 150px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #f3f4f6;
+}
+.vex-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+/* ---- canvas ---- */
+.vex-stage {
+  grid-column: 2;
+  grid-row: 3;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 12px;
+}
+.vex-frame-wrap {
+  flex: none;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08), 0 8px 28px rgba(16, 24, 40, 0.12);
+}
+.vex-stage.mobile .vex-frame-wrap {
+  border: 8px solid #111827;
+  border-radius: 28px;
+}
+.vex-frame-wrap iframe {
+  display: block;
+  border: 0;
+  transform-origin: 0 0;
+  background: #fff;
+}
+
+/* ---- history drawer ---- */
+.vex-history {
+  position: fixed;
+  top: 52px;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  width: min(340px, 100%);
+  overflow: auto;
+  padding: 14px;
+  border-left: 1px solid var(--vex-line);
+  background: var(--vex-panel);
+  box-shadow: -12px 0 32px rgba(16, 24, 40, 0.12);
+}
+.vex-history-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.vex-history ol {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.vex-history li {
+  display: grid;
+  gap: 4px;
+  padding: 10px 0;
+  border-top: 1px solid var(--vex-line);
+}
+.vex-history li p {
+  margin: 0;
+}
+
+/* ---- phones: canvas on top, settings as a bottom sheet ---- */
+.vex-narrow-only {
+  display: none !important;
+}
+@media (max-width: 760px) {
+  .vex-wide-only,
+  .vex-logo {
+    display: none !important;
+  }
+  .vex-narrow-only {
+    display: flex !important;
+    margin-bottom: 12px;
+  }
+  .vex-bar .vex-select.dark {
+    max-width: 150px;
+  }
+  .vex-devices button {
+    padding: 0 10px;
+  }
+  .vex-status {
+    min-height: 0;
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+  .vex-app,
+  .vex-app.panel-closed {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+  .vex-bar {
+    padding: 6px 8px;
+  }
+  .vex-bar .vex-btn {
+    height: 32px;
+    padding: 0 10px;
+  }
+  .vex-stage {
+    grid-column: 1;
+    grid-row: 3;
+    padding: 8px;
+  }
+  .vex-panel {
+    grid-column: 1;
+    grid-row: 4;
+    max-height: 46vh;
+    border-top: 1px solid var(--vex-line);
+    border-right: 0;
+    box-shadow: 0 -8px 24px rgba(16, 24, 40, 0.12);
+  }
+  .panel-closed .vex-panel {
+    max-height: 44px;
+    border-top: 1px solid var(--vex-line);
+  }
+  .vex-panel-toggle {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 40px;
+    border: 0;
+    border-bottom: 1px solid var(--vex-line);
+    background: #f9fafb;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .vex-stage.mobile .vex-frame-wrap {
+    border-width: 0;
+    border-radius: 6px;
+  }
+  .vex-history {
+    top: 0;
+  }
+}
