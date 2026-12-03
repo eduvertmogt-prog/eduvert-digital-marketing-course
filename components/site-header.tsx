@@ -2,10 +2,17 @@
 
 import { usePathname } from "next/navigation"
 import { MobileMenu } from "@/components/mobile-menu"
-import { demoHref, primaryNavigation } from "@/components/site-nav"
+import { phoneDisplay } from "@/components/contact-details"
+import { demoHref, phoneHref, primaryNavigation } from "@/components/site-nav"
 
-export function SiteHeader() {
+/**
+ * `landing`: for lead-generation pages. Logo (not a link), phone and the demo
+ * button only: no menus, so visitors stay on the page.
+ */
+export function SiteHeader({ landing = false }: { landing?: boolean }) {
   const pathname = usePathname()
+
+  if (landing) return <LandingHeader />
 
   return (
     <header className="eduvert-site-header sticky top-0 z-40 bg-eduvert-canvas-warm/95 backdrop-blur-md">
@@ -33,6 +40,30 @@ export function SiteHeader() {
         >
           Start Your Learning Journey
         </a>
+      </div>
+    </header>
+  )
+}
+
+function LandingHeader() {
+  return (
+    <header className="eduvert-site-header sticky top-0 z-40 bg-eduvert-canvas-warm/95 backdrop-blur-md">
+      <div className="mx-auto flex h-[76px] max-w-[1600px] items-center justify-between gap-4 px-5 min-[1100px]:px-[clamp(2rem,4.5vw,4.5rem)]">
+        <img src="/images/eduvert-logo.webp" alt="EduVert" width={1080} height={316} className="h-auto w-[132px] min-[700px]:w-[154px]" />
+        <div className="flex items-center gap-2 min-[700px]:gap-5">
+          <a href={phoneHref} className="hidden min-h-11 items-center gap-2 text-sm font-eduvert-600 text-eduvert-text-primary hover:text-eduvert-link min-[700px]:inline-flex">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M6.6 3.5h2.6l1.3 4.1-2 1.3a12 12 0 0 0 6.6 6.6l1.3-2 4.1 1.3v2.6A2 2 0 0 1 18.4 20 15.5 15.5 0 0 1 4 5.6a2 2 0 0 1 2.6-2.1Z" />
+            </svg>
+            {phoneDisplay}
+          </a>
+          <a
+            href={demoHref}
+            className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-eduvert-action-primary px-4 text-sm font-eduvert-600 text-eduvert-surface-white hover:bg-eduvert-action-hover min-[1100px]:min-h-12 min-[1100px]:px-5"
+          >
+            Book a Free Demo
+          </a>
+        </div>
       </div>
     </header>
   )

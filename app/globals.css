@@ -355,6 +355,17 @@ html:has(.eduvert-site-header) {
   scroll-margin-top: 16px;
 }
 
+/* Landing hero photo (desktop only): darkens the left, where the text sits,
+   and lets the classroom show through behind the form on the right. */
+.landing-hero-scrim {
+  background: linear-gradient(
+    90deg,
+    rgb(20 22 30 / 90%) 0%,
+    rgb(20 22 30 / 78%) 48%,
+    rgb(20 22 30 / 40%) 100%
+  );
+}
+
 .enquiry-footer {
   border-top: var(--border-width-eduvert-subtle) solid var(--color-eduvert-border-subtle);
   padding-top: 4px;

@@ -24,6 +24,7 @@ export function ProgramHero() {
       showIntake
       showSyllabus
       backLink={false}
+      backgroundImage="/images/landing-page-hero.jpeg"
     />
   )
 }

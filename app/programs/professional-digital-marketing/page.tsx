@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 export default function ProfessionalDigitalMarketingPage() {
   return (
     <>
-      <SiteHeader />
+      <SiteHeader landing />
       <main>
         <ProgramHero />
         <ProgramAuthority />

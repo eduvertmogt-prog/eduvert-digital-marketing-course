@@ -1,7 +1,6 @@
 import { FeeFigure } from "@/components/fee-figure"
 import { programFees } from "@/components/program-fees"
 import { CounsellorActions } from "@/components/programs/counsellor-actions"
-import { placementsHref } from "@/components/site-nav"
 import { careerSteps } from "@/components/programs/program-content"
 
 const careerPaths = [
@@ -49,7 +48,6 @@ export function ProgramCareer() {
           </ul>
           <div className="grid gap-2">
             <p className="eduvert-support text-eduvert-text-secondary">EduVert provides placement assistance. Employment is not guaranteed.</p>
-            <a href={placementsHref} className="inline-flex min-h-11 w-fit items-center eduvert-button text-eduvert-link underline underline-offset-4">See how placement support works</a>
           </div>
         </div>
       </div>
