@@ -23,7 +23,7 @@
     "migrations/001_visual_editor.sql": "ac75362384ea8988ab923032713a1565697ed7909fa76173f0e6a0402f064708",
     "migrations/002_cms.sql": "141c5a8b81b46778215fe74331e0c4bed751865ea050b7d63f972b4e2546b4f0",
     "migrations/003_crm_session_check.sql": "f320546897cf2fdf90acd65d55f07e6bfacad1d52929584ba75d97ed875fb038",
-    "page-cache.ts": "3c242bfd3d5746ecdd40e20ecaa18873cffc4b43173223196fffc9668f0348ad",
+    "page-cache.ts": "205037aee91ac25c4026f7413c9f6dae867ab4ea181851c38f7df2cafd5c804b",
     "page.tsx": "7bf1a43fa912a3ab2ba5a9a63c906ba45e4b8763816b5e40e3dcc50901b71b9a",
     "post-import.ts": "c8691f8d2674ae5c2a1cd17bbd429d32241b744517497150c6bbe92786d9a930",
     "post.ts": "b32b8585b1faf7e8045430f0a521c2036b80ae22f1c8aeb09733cfcedfe3347f",
@@ -38,7 +38,7 @@
     "styles.tsx": "bb888ae9b406356cb503d9b033ff1614fdc589dcd333d119efb1ae68ca0d2c3c",
     "tests/content.test.ts": "0c347474ef9761cf5b571414ef8164e5b7bae35ce88199bb18daa569ca556e7a",
     "tests/core.test.ts": "6f025b488f8630c83c408c88ff8b88080cdf65cd707ee64dd5e03f2afcd4500c",
-    "tests/launch.test.ts": "7fea9047a7033490a8474489ed7f53946cfe1d3ae53da116d0564d4f97b19e3d",
+    "tests/launch.test.ts": "11bbbe0bf9e5e9f9b9c9b1d8d2a626e5b771f61372a7954574364f645c1a4794",
     "tests/manifest.test.ts": "28aa6f57b965af8959e0fe220a598446d0d47bebf95eafc2555a1c63d7d57c5f",
     "unfinished.ts": "eb6dbe22b1579c7b3c0c0aa4ba329130724791e0e4fed96ff84472c4fe4aa6fa",
     "vite-plugin.ts": "9570f6df52461128c37158ef97f4386531fcafaaf9f97bd56dedf039728b5671"
