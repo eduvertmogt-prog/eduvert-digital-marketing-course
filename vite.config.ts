@@ -20,6 +20,8 @@ const VE_EXCLUDE = [
 const VE_SHARED = ["components/site-header-content.tsx", "components/site-footer.tsx", "components/mobile-menu.tsx", "components/site-contact-actions.tsx"];
 
 export default defineConfig({
+  // Part of the visitor page cache key (ve/core/page-cache.ts): a new deploy never serves an older build's pages.
+  define: { __VE_BUILD__: JSON.stringify(Date.now().toString(36)) },
   plugins: [
     veAutoPlugin({
       root,

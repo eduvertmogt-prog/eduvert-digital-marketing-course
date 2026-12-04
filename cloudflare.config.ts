@@ -3,13 +3,15 @@ import { bindings, defineConfig, defineWorker } from "cf/config";
 export default defineConfig({
   worker: defineWorker({
     name: "eduvert-digital-course-website",
-    entrypoint: "vinext/server/fetch-handler",
+    // vinext behind the visitor page cache (worker.ts → ve/core/page-cache.ts).
+    entrypoint: "./worker.ts",
     compatibilityDate: "2026-11-03",
     compatibilityFlags: ["nodejs_compat"],
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
-      runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
+      // Static files (images, fonts, scripts) are served without running the Worker: free and no CPU.
+      runWorkerFirst: false,
     },
     env: {
       ASSETS: bindings.assets(),
