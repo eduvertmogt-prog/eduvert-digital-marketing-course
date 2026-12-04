@@ -1,8 +1,18 @@
 import type { ReactNode } from "react"
 import { SiteContactActions } from "@/components/site-contact-actions"
+import { VeShared } from "@/ve/core/shared"
 import { dataCourseHref, flagshipProgramHref, phoneHref, primaryNavigation, semCourseHref, seoCourseHref, smmCourseHref } from "@/components/site-nav"
 
+/** The site footer, edited once for every page in the editor's "Header and footer" document. */
 export function SiteFooter() {
+  return (
+    <VeShared>
+      <SiteFooterContent />
+    </VeShared>
+  )
+}
+
+function SiteFooterContent() {
   return (
     <footer className="site-footer flex justify-center border-t border-eduvert-border-subtle bg-eduvert-surface-white px-6 pt-10 pb-11 min-[1100px]:px-10 min-[1100px]:pt-16 min-[1100px]:pb-9 min-[1440px]:px-[60px]">
       <div className="flex w-full max-w-[1200px] flex-col gap-6 min-[1100px]:gap-11">

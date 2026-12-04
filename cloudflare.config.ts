@@ -22,9 +22,13 @@ export default defineConfig({
       CRM_OUTBOX_DRAIN_TOKEN: bindings.secret(),
       // Local testing only (a stand-in for Neon in front of a local Postgres). Leave unset when deployed.
       NEON_FETCH_ENDPOINT: bindings.secret(),
-      // Visual editor: published page documents (read on every page view; no database) and uploaded images.
+      // Visual editor: published page documents (read on every page view; no database).
       VE_PUBLISHED: bindings.kv(),
-      VE_MEDIA: bindings.r2(),
+      // Uploaded images in KV (no R2: that needs a payment method on the account). The editor uses R2 instead if a
+      // VE_MEDIA bucket is ever bound.
+      VE_MEDIA_KV: bindings.kv(),
+      // "1" turns the editor's own password sign-in on even with the CRM sign-in set up (local testing only).
+      VE_LOCAL_SIGNIN: bindings.secret(),
       // Visual editor sign-in through the CRM: the CRM's address and this site's secret (same value as the CRM's
       // CMS_SITES entry). Without them the editor shows only its own sign-in.
       CRM_SSO_URL: bindings.secret(),

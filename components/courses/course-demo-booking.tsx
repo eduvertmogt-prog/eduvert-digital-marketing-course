@@ -70,7 +70,7 @@ export function StickyCourseDemo({ triggerId, bookingId, courseSlug, courseLabel
     <div className="course-sticky-demo fixed inset-x-0 z-30 border-t border-eduvert-border-subtle bg-eduvert-surface-white px-4 py-2 min-[1100px]:hidden">
       <div className="mx-auto flex max-w-md items-center gap-4">
         <div className="shrink-0">
-          <p className="eduvert-body font-eduvert-700 text-eduvert-text-primary">{total}</p>
+          <p className="eduvert-body font-eduvert-700 text-eduvert-text-primary" data-ve-fixed="fee">{total}</p>
           <p className="eduvert-support text-eduvert-text-secondary">Incl. GST</p>
         </div>
         <CourseDemoLink courseSlug={courseSlug} courseLabel={courseLabel} />

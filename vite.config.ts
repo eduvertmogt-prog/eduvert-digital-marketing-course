@@ -9,15 +9,15 @@ const root = fileURLToPath(new URL(".", import.meta.url));
 
 /** Components whose elements the visual editor prepares automatically (see ve/core/vite-plugin.ts). */
 const VE_EXCLUDE = [
-  // Site-wide pieces belong to a site-wide document, not to each page: not editable yet.
-  "components/site-header.tsx",
-  "components/site-footer.tsx",
-  "components/mobile-menu.tsx",
+  // The booking dialog holds the demo form (CRM enquiry flow): it stays in code.
   "components/demo-dialog.tsx",
   "components/attribution-capture.tsx",
   // The enquiry form sends to the CRM: its fields, wording and validation stay in code.
   "components/contact/contact-form.tsx",
 ];
+
+/** Parts every page shows: edited once, in the editor's "Header and footer" document (ve/site.ts SHARED). */
+const VE_SHARED = ["components/site-header-content.tsx", "components/site-footer.tsx", "components/mobile-menu.tsx", "components/site-contact-actions.tsx"];
 
 export default defineConfig({
   plugins: [
@@ -27,6 +27,7 @@ export default defineConfig({
         (file.startsWith("components/") || (file.startsWith("app/") && file.endsWith("page.tsx"))) &&
         !file.startsWith("app/edit/") &&
         !VE_EXCLUDE.includes(file),
+      shared: (file) => VE_SHARED.includes(file),
       runtimeServer: fileURLToPath(new URL("./ve/core/runtime-server.ts", import.meta.url)),
       runtimeClient: fileURLToPath(new URL("./ve/core/runtime-client.tsx", import.meta.url)),
     }),

@@ -4,34 +4,29 @@ import type { Course } from "@/components/courses/course-data"
 import { DataAnalyticsPage } from "@/components/courses/data-analytics-course-page"
 import { SemCoursePage } from "@/components/courses/sem-course-page"
 import { SmmCoursePage } from "@/components/courses/smm-course-page"
-import { PageFaq } from "@/components/programs/page-faq"
 import { CounsellorActions } from "@/components/programs/counsellor-actions"
 import { counsellorActions } from "@/components/programs/program-content"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import type { PageDoc } from "@/ve/core/schema"
 import { ve, veList, veListAttrs, veText } from "@/ve/core/attrs"
+import { EditableCourseFaq, EditableCurriculum } from "@/components/courses/course-editable"
 import { LISTS } from "@/ve/site"
 
-/** `doc`: visual-editor overrides for this page (published, or the draft in edit mode). Only the SEO course uses it so far. */
+/** `doc`: visual-editor overrides for this page (published, or the draft in edit mode). Each course's lists use its own ids. */
 export function CourseDetailPage({ course, doc = null }: { course: Course; doc?: PageDoc | null }) {
   const facts = courseFacts(course)
-  const questions = course.faqs.map((faq, index) => ({
-    id: `${course.slug}-${index + 1}`,
-    question: faq.question,
-    answer: faq.answer,
-  }))
 
   return (
     <>
       <SiteHeader />
       <main>
         {course.slug === "sem-course" ? (
-          <SemCoursePage course={course} questions={questions} />
+          <SemCoursePage course={course} doc={doc} />
         ) : course.slug === "smm-course" ? (
-          <SmmCoursePage course={course} questions={questions} />
+          <SmmCoursePage course={course} doc={doc} />
         ) : course.slug === "data-analytics-python" ? (
-          <DataAnalyticsPage course={course} questions={questions} />
+          <DataAnalyticsPage course={course} doc={doc} />
         ) : (
           <>
             <FocusedCourseHero course={course} doc={doc} />
@@ -41,7 +36,7 @@ export function CourseDetailPage({ course, doc = null }: { course: Course; doc?:
             <Tools course={course} doc={doc} />
             <Audience course={course} doc={doc} />
             <CourseDetails course={course} facts={facts} />
-            <EditableFaq course={course} doc={doc} />
+            <EditableCourseFaq course={course} doc={doc} prefix="seo" title="Course FAQs" />
             <CourseBookingSection course={course}>
               <FinalCta course={course} />
             </CourseBookingSection>
@@ -103,11 +98,7 @@ function Curriculum({ course, doc }: { course: Course; doc: PageDoc | null }) {
             These topics group the published syllabus. They are not an official module count.
           </p>
         </div>
-        <ol className="min-w-0 min-[1100px]:flex-1" {...veListAttrs("seo.curriculum", "Curriculum groups", LISTS.curriculum, "group")}>
-          {veList(doc, "seo.curriculum", course.curriculum, LISTS.curriculum, () => ({ title: "New topic group", topics: ["First topic"] })).map(({ key, item, attrs }) => (
-            <EditableCurriculumGroup key={key} doc={doc} groupKey={key} title={veText(doc, `seo.curriculum.${key}.title`, item.title)} topics={item.topics} attrs={attrs} />
-          ))}
-        </ol>
+        <EditableCurriculum doc={doc} prefix="seo" groups={course.curriculum} className="min-w-0 min-[1100px]:flex-1" />
       </div>
     </section>
   )
@@ -182,7 +173,13 @@ function CourseDetails({ course, facts }: { course: Course; facts: CourseFact[] 
               {facts.map((fact) => (
                 <div key={fact.label}>
                   <dt className="eduvert-support font-eduvert-700 text-eduvert-action-primary">{fact.label}</dt>
-                  <dd className={`mt-1 ${fact.label === "TOTAL" ? "eduvert-h4" : "eduvert-body font-eduvert-600"}`}>{fact.value}</dd>
+                  {fact.fee ? (
+                    <dd className={`mt-1 ${fact.label === "TOTAL" ? "eduvert-h4" : "eduvert-body font-eduvert-600"}`} data-ve-fixed="fee">
+                      {fact.value}
+                    </dd>
+                  ) : (
+                    <dd className="mt-1 eduvert-body font-eduvert-600">{fact.value}</dd>
+                  )}
                 </div>
               ))}
             </dl>
@@ -249,9 +246,9 @@ function courseFacts(course: Course): CourseFact[] {
 
   return [
     course.duration ? { label: "DURATION", value: course.duration } : null,
-    fee ? { label: "FEE", value: fee.base } : null,
-    fee ? { label: "GST 18%", value: fee.gst } : null,
-    fee ? { label: "TOTAL", value: fee.total } : null,
+    fee ? { label: "FEE", value: fee.base, fee: true } : null,
+    fee ? { label: "GST 18%", value: fee.gst, fee: true } : null,
+    fee ? { label: "TOTAL", value: fee.total, fee: true } : null,
     course.learningMode ? { label: "FORMAT", value: course.learningMode } : null,
   ].filter((fact): fact is CourseFact => fact !== null)
 }
@@ -281,67 +278,6 @@ const toolTones = [
 interface CourseFact {
   label: string
   value: string
-}
-
-/** The SEO course FAQs, with questions staff can add, remove, reorder and edit (the design is PageFaq's). */
-function EditableFaq({ course, doc }: { course: Course; doc: PageDoc | null }) {
-  const entries = veList(doc, "seo.faqs", course.faqs, LISTS.faqs, () => ({ question: "New question?", answer: "Write the answer." }))
-  if (!entries.length) return null
-  const questions = entries.map(({ key, item, attrs }) => ({
-    id: `${course.slug}-${key}`,
-    question: veText(doc, `seo.faqs.${key}.question`, item.question),
-    answer: veText(doc, `seo.faqs.${key}.answer`, item.answer),
-    veItem: attrs,
-    veQuestion: ve(`seo.faqs.${key}.question`, "text", "Question", { max: LISTS.faqs.fields.question.max }),
-    veAnswer: ve(`seo.faqs.${key}.answer`, "text", "Answer", { max: LISTS.faqs.fields.answer.max }),
-  }))
-  return (
-    <PageFaq
-      id="course-questions"
-      headingId="course-questions-heading"
-      eyebrow="COMMON QUESTIONS"
-      title="Course FAQs"
-      questions={questions}
-      listAttrs={veListAttrs("seo.faqs", "Course FAQs", LISTS.faqs, "question")}
-      canvas
-    />
-  )
-}
-
-/** One curriculum group with its topics as an editable list (the design is CourseCurriculumTopic's). */
-function EditableCurriculumGroup({ doc, groupKey, title, topics, attrs }: { doc: PageDoc | null; groupKey: string; title: string; topics: string[]; attrs: Record<string, string> }) {
-  const listId = `seo.curriculum.${groupKey}.topics`
-  const entries = veList(doc, listId, topics, LISTS.topics, () => "New topic")
-  const [first, ...rest] = entries
-  const shown = rest.length > 0 ? rest : entries
-  const topicText = (key: string, fallback: string) => veText(doc, `${listId}.${key}.text`, fallback)
-  return (
-    <li className="border-b border-eduvert-border-subtle first:border-t" {...attrs} {...ve(`seo.curriculum.${groupKey}`, "box", "Curriculum group")}>
-      {/* The whole group holds the topic list: the first topic doubles as the group's summary line. */}
-      <details className="group" {...veListAttrs(listId, "Topics", LISTS.topics, "topic")}>
-        <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-start gap-3 rounded-eduvert-8 px-1 py-4 [&::-webkit-details-marker]:hidden">
-          <span className="grid gap-1">
-            <span className="eduvert-h4 text-eduvert-text-primary" {...ve(`seo.curriculum.${groupKey}.title`, "text", "Group title", { max: LISTS.curriculum.fields.title.max })}>
-              {title}
-            </span>
-            {first && rest.length > 0 ? (
-              <span className="eduvert-support text-eduvert-text-secondary" {...first.attrs} {...ve(`${listId}.${first.key}.text`, "text", "First topic", { max: LISTS.topics.fields.text.max })}>
-                {topicText(first.key, first.item)}
-              </span>
-            ) : null}
-          </span>
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" className="text-eduvert-link group-open:rotate-180">
-            <path d="m5 8 5 5 5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </summary>
-        <ul className="list-disc space-y-1 pr-6 pb-4 pl-5 eduvert-body text-eduvert-text-secondary">
-          {shown.map(({ key, item, attrs: topicAttrs }) => (
-            <li key={key} {...topicAttrs} {...ve(`${listId}.${key}.text`, "text", "Topic", { max: LISTS.topics.fields.text.max })}>
-              {topicText(key, item)}
-            </li>
-          ))}
-        </ul>
-      </details>
-    </li>
-  )
+  /** From the CRM's fee table: kept out of the visual editor. */
+  fee?: boolean
 }

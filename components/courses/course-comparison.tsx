@@ -1,6 +1,8 @@
 interface ComparisonRow {
   question: string
   answer: string
+  /** The answer quotes the fee (from the CRM's fee table): kept out of the visual editor. */
+  fee?: boolean
 }
 
 export function CourseComparison({ id, rows }: { id: string; rows: ComparisonRow[] }) {
@@ -21,10 +23,16 @@ export function CourseComparison({ id, rows }: { id: string; rows: ComparisonRow
             <span>What EduVert includes</span>
           </div>
           <dl>
-            {rows.map(({ question, answer }) => (
+            {rows.map(({ question, answer, fee }) => (
               <div key={question} className="grid gap-1 border-t border-eduvert-border-subtle px-4 py-4 first:border-t-0 min-[1100px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] min-[1100px]:gap-6 min-[1100px]:px-6 min-[1100px]:first:border-t">
                 <dt className="eduvert-body font-eduvert-700 text-eduvert-text-primary">{question}</dt>
-                <dd className="eduvert-body text-eduvert-text-secondary">{answer}</dd>
+                {fee ? (
+                  <dd className="eduvert-body text-eduvert-text-secondary" data-ve-fixed="fee">
+                    {answer}
+                  </dd>
+                ) : (
+                  <dd className="eduvert-body text-eduvert-text-secondary">{answer}</dd>
+                )}
               </div>
             ))}
           </dl>

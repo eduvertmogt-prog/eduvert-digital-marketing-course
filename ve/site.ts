@@ -49,9 +49,23 @@ export const LISTS = {
   topics: { min: 1, max: 12, fields: { text: { max: 60, required: true } } },
   tools: { min: 2, max: 10, fields: { name: { max: 40, required: true }, detail: { max: 40, required: true } }, why: "The tool grid fits 2 to 10 cards." },
   audience: { min: 1, max: 6, fields: { text: { max: 90, required: true } } },
+  // SEM, SMM and Data Analytics course pages
+  steps: { min: 1, max: 6, fields: { label: { max: 30, required: true }, detail: { max: 160, required: true } }, why: "The practical column fits up to 6 steps." },
+  skills: { min: 1, max: 10, fields: { text: { max: 60, required: true } }, why: "The skills grid fits up to 10 cards." },
+  audienceCards: { min: 1, max: 4, fields: { label: { max: 30, required: true }, text: { max: 90, required: true } }, why: "The two-column layout fits up to 4 groups." },
+  enquiry: { min: 1, max: 8, fields: { text: { max: 140, required: true } } },
 } satisfies Record<string, ListRule>
 
-const FEE_LOCK = { lock: "content" as const, why: "The fee comes from the fee table the CRM also uses, so it can't be typed here." }
+const FEE_LOCK = { lock: "all" as const, why: "The fee comes from the fee table the CRM also uses, so it can't be typed, restyled or hidden here." }
+
+/**
+ * The header, footer and mobile menu are one site-wide document ("Header and footer"): every page shows it. On any
+ * other page they are locked and say where to edit them. Their files are marked shared in vite.config.ts.
+ */
+const SHARED_FILES = ["site-header-content", "site-footer", "mobile-menu", "site-contact-actions"]
+export const SHARED = { key: "template:site", path: "/site-header-footer" }
+const SHARED_LOCK = { lock: "all" as const, why: "Part of the header and footer every page shares: edit it once in \"Header and footer (every page)\"." }
+const sharedLocks = Object.fromEntries(SHARED_FILES.map((file) => [`${file}.*`, SHARED_LOCK]))
 
 /* ---------- which documents can be edited ---------- */
 
@@ -63,6 +77,8 @@ export interface DocEntry {
   rules?: DocRules
   template?: string
   usedBy?: string[]
+  /** The site-wide header and footer document. */
+  sitewide?: boolean
 }
 
 /**
@@ -80,11 +96,23 @@ const COURSE_RULES: DocRules = {
     "seo.audience": LISTS.audience,
   },
 }
+/** SEM, SMM and Data Analytics: each has its own design and its own lists (ids start with the page's prefix). */
+const focusedRules = (p: string, extra: DocRules["lists"] = {}): DocRules => ({
+  elements: { "seo.hero.price": FEE_LOCK },
+  lists: {
+    [`${p}.practical`]: LISTS.steps,
+    [`${p}.curriculum`]: LISTS.curriculum,
+    [`${p}.curriculum.*.topics`]: LISTS.topics,
+    [`${p}.skills`]: LISTS.skills,
+    [`${p}.faqs`]: LISTS.faqs,
+    ...extra,
+  },
+})
 const COURSES = [
-  { path: "/seo-course-in-navi-mumbai", title: "SEO course" },
-  { path: "/sem-course", title: "SEM course" },
-  { path: "/smm-course", title: "Social media marketing course" },
-  { path: "/data-analytics-python", title: "Data analytics with Python course" },
+  { path: "/seo-course-in-navi-mumbai", title: "SEO course", rules: COURSE_RULES },
+  { path: "/sem-course", title: "SEM course", rules: focusedRules("sem", { "sem.audience": LISTS.audienceCards }) },
+  { path: "/smm-course", title: "Social media marketing course", rules: focusedRules("smm", { "smm.tools": LISTS.tools, "smm.audience": LISTS.audience, "smm.enquiry": LISTS.enquiry }) },
+  { path: "/data-analytics-python", title: "Data analytics with Python course", rules: focusedRules("da", { "da.tools": LISTS.tools, "da.audience": LISTS.audience, "da.enquiry": LISTS.enquiry }) },
 ]
 /** Coded pages prepared for the editor (every element is prepared by the build plugin; see vite.config.ts). */
 const PAGES: { path: string; title: string; group: string }[] = [
@@ -105,7 +133,7 @@ const PAGES: { path: string; title: string; group: string }[] = [
 
 const docs: Record<string, DocEntry> = {
   ...Object.fromEntries(PAGES.map((p) => [`page:${p.path}`, { kind: "fixed" as const, title: p.title, path: p.path, group: p.group }])),
-  ...Object.fromEntries(COURSES.map((c) => [`page:${c.path}`, { kind: "fixed" as const, title: c.title, path: c.path, group: "Course pages", template: "course", rules: COURSE_RULES }])),
+  ...Object.fromEntries(COURSES.map((c) => [`page:${c.path}`, { kind: "fixed" as const, title: c.title, path: c.path, group: "Course pages", template: "course", rules: c.rules }])),
   "template:course": {
     kind: "template",
     title: "Course page design (shared by 4 courses)",
@@ -114,13 +142,34 @@ const docs: Record<string, DocEntry> = {
     usedBy: COURSES.map((c) => c.path),
     rules: { elements: { "*": { lock: "content", why: "This is the shared course design: change colours, sizes and spacing here for every course page. Words, lists and photos are edited on each course page." } } },
   },
+  [SHARED.key]: {
+    kind: "template",
+    title: "Header and footer (every page)",
+    path: SHARED.path,
+    group: "Shared templates",
+    usedBy: [SHARED.path],
+    sitewide: true,
+    rules: {
+      elements: {
+        "*": { lock: "all", why: "This page only previews the header and footer. Edit page content on its own page." },
+        // Words, links' wording and colours change here; the header's layout and the menu's opening stay in code.
+        "site-header-content.*": { lock: "geometry", why: "The header's layout and menu stay as designed: change its words and colours." },
+        "mobile-menu.*": { lock: "geometry", why: "The mobile menu's layout and opening animation stay as designed: change its words and colours." },
+        "site-footer.*": {},
+        "site-contact-actions.*": {},
+      },
+    },
+  },
 }
 
 export const SITE_RULES = {
   site: {
     fonts: SITE.fonts,
     sectionTypes: Object.fromEntries(Object.entries(SECTION_TYPES).map(([type, def]) => [type, { label: def.label, lists: def.lists, elements: def.elements, copy: def.copy }])),
+    sharedLocks,
   } satisfies SiteRules,
+  /** The site-wide document the header and footer read (ve/core/shared.tsx). */
+  shared: SHARED,
   docs,
   /** Pages staff build from the section library live under this address. */
   composedPrefix: "/p",

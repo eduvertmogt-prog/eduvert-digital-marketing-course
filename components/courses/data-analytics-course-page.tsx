@@ -1,30 +1,24 @@
-import { CourseBookingFee, CourseBookingSection, CourseCurriculumTopic, CoursePracticeExample, FocusedCourseComparison, FocusedCourseHero } from "@/components/courses/focused-course-flow"
+import { CourseBookingFee, CourseBookingSection, CoursePracticeExample, FocusedCourseComparison, FocusedCourseHero } from "@/components/courses/focused-course-flow"
 import type { Course } from "@/components/courses/course-data"
 import { CounsellorActions } from "@/components/programs/counsellor-actions"
-import { counsellorActions, type FaqItem } from "@/components/programs/program-content"
-import { PageFaq } from "@/components/programs/page-faq"
+import { counsellorActions } from "@/components/programs/program-content"
+import { EditableCourseFaq, EditableCurriculum, stepNumber } from "@/components/courses/course-editable"
+import { ve, veList, veListAttrs, veText } from "@/ve/core/attrs"
+import type { PageDoc } from "@/ve/core/schema"
+import { LISTS } from "@/ve/site"
 
-export function DataAnalyticsPage({ course, questions }: { course: Course; questions: FaqItem[] }) {
+export function DataAnalyticsPage({ course, doc }: { course: Course; doc: PageDoc | null }) {
   return (
     <>
-      <FocusedCourseHero course={course} />
-      <Practical course={course} />
-      <Curriculum course={course} />
+      <FocusedCourseHero course={course} doc={doc} />
+      <Practical course={course} doc={doc} />
+      <Curriculum course={course} doc={doc} />
       <FocusedCourseComparison course={course} />
-      <Tools course={course} />
-      <Skills course={course} />
-      <Audience course={course} />
-      <CourseDetails course={course} />
-      {questions.length ? (
-        <PageFaq
-          id="course-questions"
-          headingId="course-questions-heading"
-          eyebrow="COMMON QUESTIONS"
-          title="Data Analytics Course FAQs"
-          questions={questions}
-          canvas
-        />
-      ) : null}
+      <Tools course={course} doc={doc} />
+      <Skills course={course} doc={doc} />
+      <Audience course={course} doc={doc} />
+      <CourseDetails course={course} doc={doc} />
+      <EditableCourseFaq course={course} doc={doc} prefix="da" title="Data Analytics Course FAQs" />
       <CourseBookingSection course={course}>
         <FinalCta course={course} />
       </CourseBookingSection>
@@ -32,7 +26,7 @@ export function DataAnalyticsPage({ course, questions }: { course: Course; quest
   )
 }
 
-function Practical({ course }: { course: Course }) {
+function Practical({ course, doc }: { course: Course; doc: PageDoc | null }) {
   const steps = practicalLabels.map((step, index) => ({
     ...step,
     detail: course.practicalWork[index] ?? step.detail,
@@ -51,12 +45,16 @@ function Practical({ course }: { course: Course }) {
           </p>
         </div>
         <div className="grid gap-6 min-[1100px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] min-[1100px]:items-start min-[1100px]:gap-12">
-          <ol className="grid gap-4">
-            {steps.map((step) => (
-              <li key={step.label} className="flex flex-col gap-3 border-t border-eduvert-border-subtle pt-5">
-                <p className="eduvert-support font-eduvert-700 text-eduvert-action-primary">{step.number}</p>
-                <h3 className="eduvert-h4 text-eduvert-text-primary">{step.label}</h3>
-                <p className="eduvert-body text-eduvert-text-secondary">{step.detail}</p>
+          <ol className="grid gap-4" {...veListAttrs("da.practical", "Practical steps", LISTS.steps, "step")}>
+            {veList(doc, "da.practical", steps, LISTS.steps, () => ({ label: "NEW STEP", detail: "What learners do in this step." })).map(({ key, item, attrs }, index) => (
+              <li key={key} className="flex flex-col gap-3 border-t border-eduvert-border-subtle pt-5" {...attrs} {...ve(`da.practical.${key}`, "box", `Step ${index + 1}`)}>
+                <p className="eduvert-support font-eduvert-700 text-eduvert-action-primary">{stepNumber(index)}</p>
+                <h3 className="eduvert-h4 text-eduvert-text-primary" {...ve(`da.practical.${key}.label`, "text", "Step label", { max: LISTS.steps.fields.label.max })}>
+                  {veText(doc, `da.practical.${key}.label`, item.label)}
+                </h3>
+                <p className="eduvert-body text-eduvert-text-secondary" {...ve(`da.practical.${key}.detail`, "text", "Step detail", { max: LISTS.steps.fields.detail.max })}>
+                  {veText(doc, `da.practical.${key}.detail`, item.detail)}
+                </p>
               </li>
             ))}
           </ol>
@@ -67,7 +65,7 @@ function Practical({ course }: { course: Course }) {
   )
 }
 
-function Curriculum({ course }: { course: Course }) {
+function Curriculum({ course, doc }: { course: Course; doc: PageDoc | null }) {
   return (
     <section id="curriculum" aria-labelledby="data-curriculum-heading" className="bg-eduvert-canvas-warm">
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-6 py-10 min-[1100px]:flex-row min-[1100px]:gap-[68px] min-[1100px]:px-10 min-[1100px]:py-16 min-[1440px]:px-[120px]">
@@ -83,17 +81,13 @@ function Curriculum({ course }: { course: Course }) {
             Topic groupings do not imply an official module count.
           </p>
         </div>
-        <ol className="min-w-0 flex-1">
-          {course.curriculum.map(group => (
-            <CourseCurriculumTopic key={group.title} title={group.title} topics={group.topics} />
-          ))}
-        </ol>
+        <EditableCurriculum doc={doc} prefix="da" groups={course.curriculum} className="min-w-0 flex-1" />
       </div>
     </section>
   )
 }
 
-function Tools({ course }: { course: Course }) {
+function Tools({ course, doc }: { course: Course; doc: PageDoc | null }) {
   if (!course.tools.length) return null
 
   return (
@@ -105,11 +99,15 @@ function Tools({ course }: { course: Course }) {
             Tools You’ll Explore
           </h2>
         </div>
-        <ul className="grid gap-5 min-[700px]:grid-cols-2 min-[1100px]:grid-cols-5">
-          {course.tools.map((tool, index) => (
-            <li key={tool.name} className={`flex min-h-[127px] flex-col justify-between gap-[7px] rounded-eduvert-12 px-4 py-5 ${toolTones[index % toolTones.length]}`}>
-              <p className="eduvert-h4 text-eduvert-text-primary">{tool.name}</p>
-              <p className="eduvert-support font-eduvert-500 text-eduvert-text-secondary">{tool.detail}</p>
+        <ul className="grid gap-5 min-[700px]:grid-cols-2 min-[1100px]:grid-cols-5" {...veListAttrs("da.tools", "Tools", LISTS.tools, "tool")}>
+          {veList(doc, "da.tools", course.tools, LISTS.tools, () => ({ name: "New tool", detail: "What it's for" })).map(({ key, item, attrs }, index) => (
+            <li key={key} className={`flex min-h-[127px] flex-col justify-between gap-[7px] rounded-eduvert-12 px-4 py-5 ${toolTones[index % toolTones.length]}`} {...attrs} {...ve(`da.tools.${key}`, "box", `Tool card ${index + 1}`)}>
+              <p className="eduvert-h4 text-eduvert-text-primary" {...ve(`da.tools.${key}.name`, "text", "Tool name", { max: LISTS.tools.fields.name.max })}>
+                {veText(doc, `da.tools.${key}.name`, item.name)}
+              </p>
+              <p className="eduvert-support font-eduvert-500 text-eduvert-text-secondary" {...ve(`da.tools.${key}.detail`, "text", "Tool detail", { max: LISTS.tools.fields.detail.max })}>
+                {veText(doc, `da.tools.${key}.detail`, item.detail)}
+              </p>
             </li>
           ))}
         </ul>
@@ -118,7 +116,7 @@ function Tools({ course }: { course: Course }) {
   )
 }
 
-function Skills({ course }: { course: Course }) {
+function Skills({ course, doc }: { course: Course; doc: PageDoc | null }) {
   return (
     <section aria-labelledby="data-skills-heading" className="bg-eduvert-canvas-warm">
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-6 py-10 min-[1100px]:px-10 min-[1100px]:py-16 min-[1440px]:px-[120px]">
@@ -128,10 +126,10 @@ function Skills({ course }: { course: Course }) {
             Skills You’ll Work With
           </h2>
         </div>
-        <ul className="grid gap-4 min-[700px]:grid-cols-2 min-[1100px]:grid-cols-5">
-          {course.highlights.map((skill) => (
-            <li key={skill} className="flex min-h-[112px] items-end rounded-eduvert-12 bg-eduvert-surface-white px-4 py-5 eduvert-body font-eduvert-700 text-eduvert-text-primary shadow-[inset_0_0_0_1px_var(--color-eduvert-border-subtle)]">
-              {skill}
+        <ul className="grid gap-4 min-[700px]:grid-cols-2 min-[1100px]:grid-cols-5" {...veListAttrs("da.skills", "Skills", LISTS.skills, "skill")}>
+          {veList(doc, "da.skills", course.highlights, LISTS.skills, () => "New skill").map(({ key, item, attrs }, index) => (
+            <li key={key} className="flex min-h-[112px] items-end rounded-eduvert-12 bg-eduvert-surface-white px-4 py-5 eduvert-body font-eduvert-700 text-eduvert-text-primary shadow-[inset_0_0_0_1px_var(--color-eduvert-border-subtle)]" {...attrs} {...ve(`da.skills.${key}.text`, "text", `Skill ${index + 1}`, { max: LISTS.skills.fields.text.max })}>
+              {veText(doc, `da.skills.${key}.text`, item)}
             </li>
           ))}
         </ul>
@@ -140,7 +138,7 @@ function Skills({ course }: { course: Course }) {
   )
 }
 
-function Audience({ course }: { course: Course }) {
+function Audience({ course, doc }: { course: Course; doc: PageDoc | null }) {
   if (!course.audience.length) return null
 
   return (
@@ -152,11 +150,11 @@ function Audience({ course }: { course: Course }) {
             Who Can Join?
           </h2>
         </div>
-        <ul className="min-w-0 flex-1">
-          {course.audience.map((person) => (
-            <li key={person} className="flex items-center gap-3 border-t border-eduvert-border-subtle py-[17px] eduvert-h4 text-eduvert-text-primary">
+        <ul className="min-w-0 flex-1" {...veListAttrs("da.audience", "Who can join", LISTS.audience, "person")}>
+          {veList(doc, "da.audience", course.audience, LISTS.audience, () => "New group of learners").map(({ key, item, attrs }) => (
+            <li key={key} className="flex items-center gap-3 border-t border-eduvert-border-subtle py-[17px] eduvert-h4 text-eduvert-text-primary" {...attrs}>
               <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-eduvert-action-primary" />
-              {person}
+              <span {...ve(`da.audience.${key}.text`, "text", "Who can join", { max: LISTS.audience.fields.text.max })}>{veText(doc, `da.audience.${key}.text`, item)}</span>
             </li>
           ))}
         </ul>
@@ -165,7 +163,7 @@ function Audience({ course }: { course: Course }) {
   )
 }
 
-function CourseDetails({ course }: { course: Course }) {
+function CourseDetails({ course, doc }: { course: Course; doc: PageDoc | null }) {
   return (
     <section aria-labelledby="data-details-heading" className="bg-eduvert-canvas-warm">
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-6 py-10 min-[1100px]:flex-row min-[1100px]:items-center min-[1100px]:gap-12 min-[1100px]:px-10 min-[1100px]:py-16 min-[1440px]:px-[120px]">
@@ -173,13 +171,15 @@ function CourseDetails({ course }: { course: Course }) {
           <h2 id="data-details-heading" className="eduvert-h2 tracking-[-0.025em]">
             Course Details & Enquiry
           </h2>
-          <ul className="flex flex-col gap-3">
-            {course.enquiryPoints.map((point) => (
-              <li key={point} className="flex items-start gap-2.5">
+          <ul className="flex flex-col gap-3" {...veListAttrs("da.enquiry", "Course details", LISTS.enquiry, "point")}>
+            {veList(doc, "da.enquiry", course.enquiryPoints, LISTS.enquiry, () => "New course detail").map(({ key, item, attrs }) => (
+              <li key={key} className="flex items-start gap-2.5" {...attrs}>
                 <span aria-hidden="true" className="flex size-[22px] shrink-0 items-center justify-center rounded-full bg-eduvert-tint-blue eduvert-support font-eduvert-700 text-eduvert-action-primary">
                   ✓
                 </span>
-                <span className="eduvert-body font-eduvert-400 text-eduvert-text-secondary">{point}</span>
+                <span className="eduvert-body font-eduvert-400 text-eduvert-text-secondary" {...ve(`da.enquiry.${key}.text`, "text", "Course detail", { max: LISTS.enquiry.fields.text.max })}>
+                  {veText(doc, `da.enquiry.${key}.text`, item)}
+                </span>
               </li>
             ))}
           </ul>

@@ -47,7 +47,7 @@ export function FocusedCourseHero({ course, doc = null }: { course: Course; doc?
             <div>
               <p
                 className="eduvert-h3 tabular-nums text-eduvert-text-primary"
-                {...ve("seo.hero.price", "text", "Course fee", { lock: "content", note: "The amount comes from the fee table the CRM also uses, so it can't be typed here. Style, position and size can change." })}
+                {...ve("seo.hero.price", "text", "Course fee", { lock: "all", note: "The amount comes from the fee table the CRM also uses, so it can't be typed, restyled or hidden here." })}
               >
                 {fee?.total ?? "Ask for the current fee"}
               </p>
@@ -123,7 +123,7 @@ export function FocusedCourseComparison({ course }: { course: Course }) {
   const rows = [
     ...focusedCourseContent[course.slug].comparison,
     { question: "How much time should I set aside?", answer: `${course.duration}. Ask EduVert about the next batch and timetable.` },
-    { question: "What is the total fee?", answer: fee ? `${fee.total} including 18% GST.` : "Ask EduVert for the current fee." },
+    { question: "What is the total fee?", answer: fee ? `${fee.total} including 18% GST.` : "Ask EduVert for the current fee.", fee: true },
   ]
 
   return <CourseComparison id={comparisonId} rows={rows} />

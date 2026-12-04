@@ -1,30 +1,23 @@
-import { CourseBookingFee, CourseBookingSection, CourseCurriculumTopic, CoursePracticeExample, FocusedCourseComparison, FocusedCourseHero } from "@/components/courses/focused-course-flow"
+import { CourseBookingFee, CourseBookingSection, CoursePracticeExample, FocusedCourseComparison, FocusedCourseHero } from "@/components/courses/focused-course-flow"
 import { feeForSlug } from "@/components/program-fees"
 import type { Course } from "@/components/courses/course-data"
 import { CounsellorActions } from "@/components/programs/counsellor-actions"
-import { type FaqItem } from "@/components/programs/program-content"
-import { PageFaq } from "@/components/programs/page-faq"
+import { EditableCourseFaq, EditableCurriculum, stepNumber } from "@/components/courses/course-editable"
+import { ve, veList, veListAttrs, veText } from "@/ve/core/attrs"
+import type { PageDoc } from "@/ve/core/schema"
+import { LISTS } from "@/ve/site"
 
-export function SemCoursePage({ course, questions }: { course: Course; questions: FaqItem[] }) {
+export function SemCoursePage({ course, doc }: { course: Course; doc: PageDoc | null }) {
   return (
     <>
-      <FocusedCourseHero course={course} />
-      <Practical course={course} />
-      <Curriculum course={course} />
+      <FocusedCourseHero course={course} doc={doc} />
+      <Practical course={course} doc={doc} />
+      <Curriculum course={course} doc={doc} />
       <FocusedCourseComparison course={course} />
-      <Skills course={course} />
-      <Audience course={course} />
+      <Skills course={course} doc={doc} />
+      <Audience course={course} doc={doc} />
       <CourseInfo course={course} />
-      {questions.length ? (
-        <PageFaq
-          id="course-questions"
-          headingId="course-questions-heading"
-          eyebrow="COMMON QUESTIONS"
-          title="SEM Course FAQs"
-          questions={questions}
-          canvas
-        />
-      ) : null}
+      <EditableCourseFaq course={course} doc={doc} prefix="sem" title="SEM Course FAQs" />
       <CourseBookingSection course={course}>
         <FinalCta course={course} />
       </CourseBookingSection>
@@ -32,7 +25,7 @@ export function SemCoursePage({ course, questions }: { course: Course; questions
   )
 }
 
-function Practical({ course }: { course: Course }) {
+function Practical({ course, doc }: { course: Course; doc: PageDoc | null }) {
   return (
     <section aria-labelledby="sem-practical-heading" className="bg-eduvert-surface-white">
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-6 py-10 min-[1100px]:px-10 min-[1100px]:py-16 min-[1440px]:px-[120px]">
@@ -46,12 +39,16 @@ function Practical({ course }: { course: Course }) {
           </p>
         </div>
         <div className="grid gap-6 min-[1100px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] min-[1100px]:items-start min-[1100px]:gap-12">
-          <ol className="grid gap-4">
-            {practicalSteps.map((step) => (
-              <li key={step.label} className="flex flex-col gap-3 border-t border-eduvert-border-subtle pt-5">
-                <p className="eduvert-support font-eduvert-700 text-eduvert-action-primary">{step.number}</p>
-                <h3 className="eduvert-h4 text-eduvert-text-primary">{step.label}</h3>
-                <p className="eduvert-body text-eduvert-text-secondary">{step.detail}</p>
+          <ol className="grid gap-4" {...veListAttrs("sem.practical", "Practical steps", LISTS.steps, "step")}>
+            {veList(doc, "sem.practical", practicalSteps, LISTS.steps, () => ({ label: "NEW STEP", detail: "What learners do in this step." })).map(({ key, item, attrs }, index) => (
+              <li key={key} className="flex flex-col gap-3 border-t border-eduvert-border-subtle pt-5" {...attrs} {...ve(`sem.practical.${key}`, "box", `Step ${index + 1}`)}>
+                <p className="eduvert-support font-eduvert-700 text-eduvert-action-primary">{stepNumber(index)}</p>
+                <h3 className="eduvert-h4 text-eduvert-text-primary" {...ve(`sem.practical.${key}.label`, "text", "Step label", { max: LISTS.steps.fields.label.max })}>
+                  {veText(doc, `sem.practical.${key}.label`, item.label)}
+                </h3>
+                <p className="eduvert-body text-eduvert-text-secondary" {...ve(`sem.practical.${key}.detail`, "text", "Step detail", { max: LISTS.steps.fields.detail.max })}>
+                  {veText(doc, `sem.practical.${key}.detail`, item.detail)}
+                </p>
               </li>
             ))}
           </ol>
@@ -62,7 +59,7 @@ function Practical({ course }: { course: Course }) {
   )
 }
 
-function Curriculum({ course }: { course: Course }) {
+function Curriculum({ course, doc }: { course: Course; doc: PageDoc | null }) {
   return (
     <section id="curriculum" aria-labelledby="sem-curriculum-heading" className="bg-eduvert-canvas-warm">
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-6 py-10 min-[1100px]:flex-row min-[1100px]:gap-[68px] min-[1100px]:px-10 min-[1100px]:py-16 min-[1440px]:px-[120px]">
@@ -78,17 +75,13 @@ function Curriculum({ course }: { course: Course }) {
             Topic groupings do not imply an official module count.
           </p>
         </div>
-        <ol className="min-w-0 flex-1">
-          {course.curriculum.map(group => (
-            <CourseCurriculumTopic key={group.title} title={group.title} topics={group.topics} />
-          ))}
-        </ol>
+        <EditableCurriculum doc={doc} prefix="sem" groups={course.curriculum} className="min-w-0 flex-1" />
       </div>
     </section>
   )
 }
 
-function Skills({ course }: { course: Course }) {
+function Skills({ course, doc }: { course: Course; doc: PageDoc | null }) {
   return (
     <section aria-labelledby="sem-skills-heading" className="bg-eduvert-surface-white">
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-6 py-10 min-[1100px]:px-10 min-[1100px]:py-16 min-[1440px]:px-[120px]">
@@ -101,10 +94,10 @@ function Skills({ course }: { course: Course }) {
             Build practical familiarity without promising a particular advertising result.
           </p>
         </div>
-        <ul className="grid gap-4 min-[700px]:grid-cols-2 min-[1100px]:grid-cols-5">
-          {course.highlights.map((skill, index) => (
-            <li key={skill} className={`flex min-h-[127px] items-end rounded-eduvert-12 px-4 py-5 eduvert-body font-eduvert-700 text-eduvert-text-primary ${skillTones[index % skillTones.length]}`}>
-              {skill}
+        <ul className="grid gap-4 min-[700px]:grid-cols-2 min-[1100px]:grid-cols-5" {...veListAttrs("sem.skills", "Skills", LISTS.skills, "skill")}>
+          {veList(doc, "sem.skills", course.highlights, LISTS.skills, () => "New skill").map(({ key, item, attrs }, index) => (
+            <li key={key} className={`flex min-h-[127px] items-end rounded-eduvert-12 px-4 py-5 eduvert-body font-eduvert-700 text-eduvert-text-primary ${skillTones[index % skillTones.length]}`} {...attrs} {...ve(`sem.skills.${key}.text`, "text", `Skill ${index + 1}`, { max: LISTS.skills.fields.text.max })}>
+              {veText(doc, `sem.skills.${key}.text`, item)}
             </li>
           ))}
         </ul>
@@ -113,7 +106,7 @@ function Skills({ course }: { course: Course }) {
   )
 }
 
-function Audience({ course }: { course: Course }) {
+function Audience({ course, doc }: { course: Course; doc: PageDoc | null }) {
   if (!course.audience.length) return null
 
   return (
@@ -125,11 +118,15 @@ function Audience({ course }: { course: Course }) {
             A focused course for two starting points.
           </h2>
         </div>
-        <ul className="grid gap-4 min-[1100px]:grid-cols-2">
-          {course.audience.map((person, index) => (
-            <li key={person} className="flex flex-col gap-2 rounded-eduvert-16 bg-eduvert-surface-white p-6 shadow-[inset_0_0_0_1px_var(--color-eduvert-border-subtle)]">
-              <p className="eduvert-support font-eduvert-700 text-eduvert-action-primary">{audienceLabels[index] ?? "LEARNERS"}</p>
-              <p className="eduvert-h4 text-eduvert-text-primary">{person}</p>
+        <ul className="grid gap-4 min-[1100px]:grid-cols-2" {...veListAttrs("sem.audience", "Who can join", LISTS.audienceCards, "group")}>
+          {veList(doc, "sem.audience", course.audience.map((text, index) => ({ label: audienceLabels[index] ?? "LEARNERS", text })), LISTS.audienceCards, () => ({ label: "LEARNERS", text: "New group of learners" })).map(({ key, item, attrs }, index) => (
+            <li key={key} className="flex flex-col gap-2 rounded-eduvert-16 bg-eduvert-surface-white p-6 shadow-[inset_0_0_0_1px_var(--color-eduvert-border-subtle)]" {...attrs} {...ve(`sem.audience.${key}`, "box", `Group ${index + 1}`)}>
+              <p className="eduvert-support font-eduvert-700 text-eduvert-action-primary" {...ve(`sem.audience.${key}.label`, "text", "Group label", { max: LISTS.audienceCards.fields.label.max })}>
+                {veText(doc, `sem.audience.${key}.label`, item.label)}
+              </p>
+              <p className="eduvert-h4 text-eduvert-text-primary" {...ve(`sem.audience.${key}.text`, "text", "Who can join", { max: LISTS.audienceCards.fields.text.max })}>
+                {veText(doc, `sem.audience.${key}.text`, item.text)}
+              </p>
             </li>
           ))}
         </ul>
@@ -154,8 +151,17 @@ function CourseInfo({ course }: { course: Course }) {
           {info.map((item) => (
             <div key={item.label} className="flex flex-col gap-2 rounded-eduvert-16 bg-eduvert-canvas-warm p-5">
               <dt className="eduvert-support font-eduvert-700 text-eduvert-action-primary">{item.label}</dt>
-              <dd className="eduvert-h4 text-eduvert-text-primary">{item.value}</dd>
-              <dd className="eduvert-support text-eduvert-text-secondary">{item.detail}</dd>
+              {item.fee ? (
+                <>
+                  <dd className="eduvert-h4 text-eduvert-text-primary" data-ve-fixed="fee">{item.value}</dd>
+                  <dd className="eduvert-support text-eduvert-text-secondary" data-ve-fixed="fee">{item.detail}</dd>
+                </>
+              ) : (
+                <>
+                  <dd className="eduvert-h4 text-eduvert-text-primary">{item.value}</dd>
+                  <dd className="eduvert-support text-eduvert-text-secondary">{item.detail}</dd>
+                </>
+              )}
             </div>
           ))}
         </dl>
@@ -202,6 +208,7 @@ function courseInfo(course: Course) {
       label: "FEE",
       value: feeForSlug(course.slug)?.base ?? "Enquire for details",
       detail: feeDetail(course.slug),
+      fee: true,
     },
     {
       label: "BATCH AVAILABILITY",
