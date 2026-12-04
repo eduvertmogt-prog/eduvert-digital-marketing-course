@@ -119,7 +119,7 @@ const docs: Record<string, DocEntry> = {
 export const SITE_RULES = {
   site: {
     fonts: SITE.fonts,
-    sectionTypes: Object.fromEntries(Object.entries(SECTION_TYPES).map(([type, def]) => [type, { lists: def.lists, elements: def.elements }])),
+    sectionTypes: Object.fromEntries(Object.entries(SECTION_TYPES).map(([type, def]) => [type, { label: def.label, lists: def.lists, elements: def.elements, copy: def.copy }])),
   } satisfies SiteRules,
   docs,
   /** Pages staff build from the section library live under this address. */
