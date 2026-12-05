@@ -38,11 +38,13 @@ export function CourseFaq() {
                       <FaqIcon isOpen={isOpen} />
                     </span>
                   </button>
-                  {isOpen ? (
-                    <div id={`faq-${question.id}`} className="max-w-[334px] pb-5 min-[1100px]:max-w-[620px] min-[1100px]:pb-6">
-                      <p className="eduvert-body text-eduvert-text-secondary">{question.answer}</p>
+                  <div id={`faq-${question.id}`} className="faq-panel" data-open={isOpen} inert={!isOpen}>
+                    <div>
+                      <div className="max-w-[334px] pb-5 min-[1100px]:max-w-[620px] min-[1100px]:pb-6">
+                        <p className="eduvert-body text-eduvert-text-secondary">{question.answer}</p>
+                      </div>
                     </div>
-                  ) : null}
+                  </div>
                 </div>
               )
             })}
@@ -58,8 +60,9 @@ export function CourseFaq() {
 
 function FaqIcon({ isOpen }: { isOpen: boolean }) {
   return (
-    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" className="shrink-0">
-      <path d={isOpen ? "M4.5 10h11" : "M4.5 10h11M10 4.5v11"} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" data-open={isOpen} className="faq-icon shrink-0">
+      <path d="M4.5 10h11" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path className="faq-icon-bar" d="M10 4.5v11" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   )
 }

@@ -334,69 +334,48 @@ html:has(.eduvert-site-header) {
   }
 }
 
-/* Demo dialog.
-   Plain words: a centered card on desktop, a bottom sheet that slides up
-   on phones; artwork on the left, form on the right. Native <dialog>
-   gives modal focus, Esc and backdrop for free; entrance/exit travel is
-   gated on no-preference, and content is always visible without JS
-   because the dialog only renders when opened. */
+/* Enquiry form.
+   Plain words: the form that used to open in a pop-up now sits in the
+   page as a white card (hero right column, or the band above the footer).
+   Lead buttons scroll here; see components/enquiry-scroll.tsx. */
 
-.demo-dialog {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  max-width: none;
-  max-height: none;
-  width: fit-content;
-  margin: auto auto 0;
-}
-
-.demo-dialog::backdrop {
-  background: color-mix(in srgb, var(--color-eduvert-text-primary) 50%, transparent);
-}
-
-.demo-panel {
-  display: grid;
-  grid-template-columns: 1fr;
-  width: 100vw;
-  max-width: 560px;
-  max-height: calc(100dvh - 32px);
-  overflow: hidden auto;
-  border-radius: var(--radius-eduvert-16) var(--radius-eduvert-16) 0 0;
-  background: var(--color-eduvert-surface-white);
-}
-
-.demo-art {
-  display: none;
-}
-
-.demo-art img {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.demo-body {
-  position: relative;
-  padding: 28px 24px;
-}
-
-.demo-close {
-  position: absolute;
-  top: 12px;
-  right: 12px;
+.enquiry-card {
   display: flex;
-  width: 36px;
-  height: 36px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
+  flex-direction: column;
+  gap: 12px;
+  border-radius: var(--radius-eduvert-16);
   border: var(--border-width-eduvert-subtle) solid var(--color-eduvert-border-subtle);
   background: var(--color-eduvert-surface-white);
-  color: var(--color-eduvert-text-primary);
+  padding: 24px 20px;
+  box-shadow: 0 12px 32px rgb(36 37 43 / 8%);
+}
+
+/* Extra room under the sticky header when a lead button scrolls here. */
+#enquiry {
+  scroll-margin-top: 16px;
+}
+
+/* Landing hero photo (desktop only): darkens the left, where the text sits,
+   and lets the classroom show through behind the form on the right. */
+.landing-hero-scrim {
+  background: linear-gradient(
+    90deg,
+    rgb(20 22 30 / 90%) 0%,
+    rgb(20 22 30 / 78%) 48%,
+    rgb(20 22 30 / 40%) 100%
+  );
+}
+
+.enquiry-footer {
+  border-top: var(--border-width-eduvert-subtle) solid var(--color-eduvert-border-subtle);
+  padding-top: 4px;
+}
+
+.enquiry-chip-clear {
+  margin-left: 4px;
+  color: var(--color-eduvert-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .demo-form {
@@ -536,8 +515,7 @@ html:has(.eduvert-site-header) {
   color: var(--color-eduvert-surface-white);
 }
 
-.demo-submit:disabled,
-.demo-close:disabled {
+.demo-submit:disabled {
   border-color: var(--color-eduvert-border-subtle);
   background: var(--color-eduvert-tint-soft-blue);
   color: var(--color-eduvert-text-secondary);
@@ -572,43 +550,6 @@ html:has(.eduvert-site-header) {
   color: var(--color-eduvert-action-primary);
 }
 
-@keyframes cta-arrow-nudge {
-  0%,
-  100% {
-    transform: translate(0, 0);
-  }
-  50% {
-    transform: translate(3px, -3px);
-  }
-}
-
-@keyframes demo-in {
-  from {
-    opacity: 0;
-    transform: translateY(26px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes demo-out {
-  to {
-    opacity: 0;
-    transform: translateY(10px) scale(0.99);
-  }
-}
-
-@keyframes demo-backdrop-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 .shorts-row {
   scrollbar-width: none;
 }
@@ -622,29 +563,8 @@ html:has(.eduvert-site-header) {
     line-height: var(--leading-eduvert-body);
   }
 
-  .demo-dialog {
-    margin: auto;
-  }
-
-  .demo-panel {
-    grid-template-columns: 380px minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-    width: min(880px, calc(100vw - 64px));
-    max-width: none;
-    border-radius: var(--radius-eduvert-16);
-    min-height: min(560px, calc(100dvh - 64px));
-    max-height: calc(100dvh - 64px);
-    overflow: hidden;
-  }
-
-  .demo-art {
-    position: relative;
-    display: block;
-  }
-
-  .demo-body {
-    padding: 36px 36px 32px;
-    overflow-y: auto;
+  .enquiry-card {
+    padding: 28px;
   }
 }
 
@@ -720,9 +640,6 @@ html:has(.eduvert-site-header) {
     transform: rotate(90deg);
   }
 
-  .cta-arrow {
-    animation: cta-arrow-nudge 1.8s ease-in-out infinite;
-  }
 
   .course-cta {
     transition:
@@ -744,18 +661,6 @@ html:has(.eduvert-site-header) {
   .reveal:not(.is-shown) {
     opacity: 0;
     transform: translateY(22px);
-  }
-
-  .demo-dialog[open] .demo-panel {
-    animation: demo-in 0.45s cubic-bezier(0.22, 0.61, 0.21, 1) both;
-  }
-
-  .demo-dialog[open]::backdrop {
-    animation: demo-backdrop-in 0.3s ease both;
-  }
-
-  .demo-dialog.is-closing .demo-panel {
-    animation: demo-out 0.16s ease both;
   }
 }
 
@@ -865,4 +770,208 @@ html:has(.eduvert-site-header) {
     left: 3.561%;
     top: 94.427%;
   }
+}
+
+/* Site motion.
+   Plain words: the small, quiet movements that make the site feel finished.
+   Sections rise in as you scroll, the hero settles in on load, buttons give a
+   little under your finger, cards lift under the mouse, FAQ answers slide
+   open, the header gains a shadow once you scroll.
+   Rules: only opacity and transform move (smooth on phones); 150–500ms;
+   one gentle ease-out; nothing loops. Everything below is gated on
+   prefers-reduced-motion: no-preference, and scroll-hidden content only
+   hides once JS is running (html.motion-ready, set by components/motion.tsx). */
+
+:root {
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* FAQ panels: layout end-states apply always; the motion is gated below. */
+.faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+
+.faq-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.faq-panel > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.faq-icon[data-open="true"] .faq-icon-bar {
+  transform: scaleY(0);
+}
+
+.faq-icon-bar {
+  transform-origin: 10px 10px;
+}
+
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Scroll entrances. `backwards` fill: once finished, the element's own
+     transforms (e.g. card hover lift) take over again. */
+  html.motion-ready [data-reveal]:not(.is-shown),
+  html.motion-ready [data-reveal-stagger]:not(.is-shown) > * {
+    opacity: 0;
+  }
+
+  [data-reveal].is-animate {
+    animation: reveal-rise 0.5s var(--ease-out-soft) backwards;
+  }
+
+  [data-reveal-stagger].is-animate > * {
+    animation: reveal-rise 0.5s var(--ease-out-soft) backwards;
+    animation-delay: calc(min(var(--i, 0), 6) * 55ms);
+  }
+
+  /* Hero settles in on load: the headline stays put (it is the page's
+     largest paint); highlights follow one by one, then the form card. */
+  .hero-rise {
+    animation: reveal-rise 0.55s var(--ease-out-soft) backwards;
+    animation-delay: calc(120ms + var(--i, 0) * 60ms);
+  }
+
+  /* Press feedback on anything that looks like a button. */
+  :is(a, button):is(
+      [class~="bg-eduvert-action-primary"],
+      [class~="rounded-full"][class~="border"],
+      [class~="rounded-eduvert-8"][class~="border"],
+      .demo-submit,
+      [data-press]
+    ) {
+    transition:
+      transform 0.16s var(--ease-out-soft),
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  :is(a, button):is(
+      [class~="bg-eduvert-action-primary"],
+      [class~="rounded-full"][class~="border"],
+      [class~="rounded-eduvert-8"][class~="border"],
+      .demo-submit,
+      [data-press]
+    ):active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .demo-times [role="group"] button {
+    transition:
+      transform 0.16s var(--ease-out-soft),
+      background-color 0.18s ease,
+      border-color 0.18s ease,
+      color 0.18s ease;
+  }
+
+  .demo-times [role="group"] button:active {
+    transform: scale(0.95);
+  }
+
+  /* Text links ease their colour instead of snapping. */
+  a {
+    transition-property: color, background-color, text-decoration-color, opacity;
+    transition-duration: 0.18s;
+    transition-timing-function: ease;
+  }
+
+  /* Cards lift under a mouse (never on touch screens). */
+  @media (hover: hover) {
+    [data-lift] {
+      transition:
+        transform 0.22s var(--ease-out-soft),
+        box-shadow 0.22s var(--ease-out-soft),
+        border-color 0.22s ease;
+    }
+
+    [data-lift]:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--color-eduvert-action-primary) 22%, var(--color-eduvert-border-subtle));
+      box-shadow: 0 10px 28px rgb(36 37 43 / 8%);
+    }
+  }
+
+  /* FAQ answers slide open; the plus folds into a minus. */
+  .faq-panel {
+    transition: grid-template-rows 0.32s var(--ease-out-soft);
+  }
+
+  .faq-panel > div > * {
+    transition: opacity 0.25s ease;
+  }
+
+  .faq-panel[data-open="false"] > div > * {
+    opacity: 0;
+  }
+
+  .faq-icon-bar {
+    transition: transform 0.25s var(--ease-out-soft);
+  }
+
+  /* Curriculum topics: the chevron turns smoothly. */
+  details > summary svg {
+    transition: transform 0.25s var(--ease-out-soft);
+  }
+
+  /* Sticky mobile demo bar slides up instead of popping in. */
+  .course-sticky-demo {
+    animation: sheet-up 0.32s var(--ease-out-soft) backwards;
+  }
+
+  /* Enquiry form: errors and the thank-you message fade in. */
+  .demo-error,
+  .demo-field em {
+    animation: fade-in 0.2s ease backwards;
+  }
+
+  .demo-success {
+    animation: reveal-rise 0.4s var(--ease-out-soft) backwards;
+  }
+
+  /* Header separates from the page once scrolled. */
+  .eduvert-site-header {
+    transition: box-shadow 0.25s ease;
+  }
+
+  /* Hero arrow: nudges on hover only (it used to loop forever). */
+  .cta-arrow {
+    transition: transform 0.22s var(--ease-out-soft);
+  }
+
+  a:hover > .cta-arrow {
+    transform: translate(3px, -3px);
+  }
+
+  /* Map fades in once it scrolls near. */
+  iframe[loading="lazy"] {
+    animation: fade-in 0.6s ease backwards;
+  }
+}
+
+html[data-scrolled] .eduvert-site-header {
+  box-shadow:
+    0 1px 0 var(--color-eduvert-border-subtle),
+    0 8px 24px rgb(36 37 43 / 5%);
 }

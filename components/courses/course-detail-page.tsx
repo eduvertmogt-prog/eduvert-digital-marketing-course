@@ -1,4 +1,5 @@
-import { CourseBookingFee, CourseBookingSection, CoursePracticeExample, FocusedCourseComparison, FocusedCourseHero } from "@/components/courses/focused-course-flow"
+import { CourseBookingFee, CourseBookingSection, CourseCurriculumTopic, CoursePracticeExample, FocusedCourseComparison, FocusedCourseHero } from "@/components/courses/focused-course-flow"
+import { ToolsSection } from "@/components/tools/tools-section"
 import { feeForSlug } from "@/components/program-fees"
 import type { Course } from "@/components/courses/course-data"
 import { DataAnalyticsPage } from "@/components/courses/data-analytics-course-page"
@@ -43,7 +44,7 @@ export function CourseDetailPage({ course, doc = null }: { course: Course; doc?:
           </>
         )}
       </main>
-      <SiteFooter />
+      <SiteFooter enquiry={false} />
     </>
   )
 }
@@ -108,28 +109,12 @@ function Tools({ course, doc }: { course: Course; doc: PageDoc | null }) {
   if (!course.tools.length) return null
 
   return (
-    <section aria-labelledby="course-tools-heading" className="bg-eduvert-surface-white">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[26px] px-6 py-10 min-[1100px]:px-10 min-[1100px]:py-16 min-[1440px]:px-[120px]">
-        <div className="flex flex-col gap-3.5">
-          <p className="eduvert-support font-eduvert-700 text-eduvert-action-primary">{toolsEyebrow(course)}</p>
-          <h2 id="course-tools-heading" className="eduvert-h2 tracking-[-0.025em]">
-            Tools You’ll Explore
-          </h2>
-        </div>
-        <ul className="grid gap-5 min-[700px]:grid-cols-2 min-[1100px]:grid-cols-5" {...veListAttrs("seo.tools", "Tools", LISTS.tools, "tool")}>
-          {veList(doc, "seo.tools", course.tools, LISTS.tools, () => ({ name: "New tool", detail: "What it's for" })).map(({ key, item, attrs }, index) => (
-            <li key={key} className={`flex min-h-[127px] flex-col justify-between gap-[7px] rounded-eduvert-12 px-4 py-5 ${toolTones[index % toolTones.length]}`} {...attrs} {...ve(`seo.tools.${key}`, "box", `Tool card ${index + 1}`)}>
-              <p className="eduvert-h4 text-eduvert-text-primary" {...ve(`seo.tools.${key}.name`, "text", "Tool name", { max: LISTS.tools.fields.name.max })}>
-                {veText(doc, `seo.tools.${key}.name`, item.name)}
-              </p>
-              <p className="eduvert-support font-eduvert-500 text-eduvert-text-secondary" {...ve(`seo.tools.${key}.detail`, "text", "Tool detail", { max: LISTS.tools.fields.detail.max })}>
-                {veText(doc, `seo.tools.${key}.detail`, item.detail)}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+    <ToolsSection
+      id="tools"
+      eyebrow={toolsEyebrow(course)}
+      title="Tools & Platforms You’ll Learn"
+      tools={course.tools}
+    />
   )
 }
 
@@ -267,13 +252,6 @@ function toolsEyebrow(course: Course) {
   return "TOOLS"
 }
 
-const toolTones = [
-  "bg-eduvert-tint-blue",
-  "bg-eduvert-tint-yellow",
-  "bg-eduvert-tint-soft-blue",
-  "bg-eduvert-tint-blue",
-  "bg-eduvert-tint-yellow",
-]
 
 interface CourseFact {
   label: string

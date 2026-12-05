@@ -25,7 +25,7 @@ export function SkillLabHero() {
           Apply what you learn from your first class. In 4 months, run result-driven campaigns, learn how
           to optimise them, and become job-ready, in small batches of 5-8 students with live projects.
         </p>
-        <div className="flex gap-3">
+        <div className="hero-rise flex gap-3 [--i:0]">
           <ButtonLink href={liveClassHref}>
             Book a Demo Session
             <ArrowUpRight />
@@ -34,8 +34,8 @@ export function SkillLabHero() {
             Explore Courses
           </ButtonLink>
         </div>
-        <a href={syllabusHref} download className="inline-flex min-h-11 w-fit items-center eduvert-button text-eduvert-link underline underline-offset-4">Download Syllabus</a>
-        <dl className="grid w-full max-w-[342px] grid-cols-[115fr_114fr_113fr] border-t border-eduvert-border-subtle pt-3 min-[1100px]:max-w-[538px] min-[1100px]:grid-cols-[176fr_181fr_181fr] min-[1100px]:pt-[18px]">
+        <a href={syllabusHref} download className="hero-rise [--i:1] inline-flex min-h-11 w-fit items-center eduvert-button text-eduvert-link underline underline-offset-4">Download Syllabus</a>
+        <dl className="hero-rise [--i:2] grid w-full max-w-[342px] grid-cols-[115fr_114fr_113fr] border-t border-eduvert-border-subtle pt-3 min-[1100px]:max-w-[538px] min-[1100px]:grid-cols-[176fr_181fr_181fr] min-[1100px]:pt-[18px]">
           {heroMetrics.map((metric, index) => (
             <div
               key={metric.value}
@@ -63,7 +63,9 @@ export function SkillLabHero() {
           ))}
         </dl>
       </div>
-      <LearningStudio />
+      <div className="hero-rise min-w-0 [--i:3]">
+        <LearningStudio />
+      </div>
     </section>
   )
 }

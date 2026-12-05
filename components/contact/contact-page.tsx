@@ -1,6 +1,6 @@
 import { ContactForm } from "@/components/contact/contact-form"
 import { counsellorActions } from "@/components/programs/program-content"
-import { phoneHref, whatsAppHref } from "@/components/site-nav"
+import { campusAddress, contactEmail, emailHref, mapEmbedHref, mapHref, phoneDisplay, phoneHref, whatsAppHref } from "@/components/contact-details"
 
 export function ContactPage() {
   return (
@@ -73,14 +73,8 @@ export function ContactPage() {
   )
 }
 
-const campusAddress = "S-10-B, Haware Centurion Mall, 2nd Floor, Seawoods, Navi Mumbai – 400706"
-
-const mapQuery = encodeURIComponent("EduVert, S-10-B, Hawares Centurion Mall, Nerul East, Sector 19, Nerul, Navi Mumbai, Maharashtra 400706")
-const mapHref = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`
-const mapEmbedHref = `https://maps.google.com/maps?iwloc=near&output=embed&q=${mapQuery}&t=m&z=18`
-
 const contactMethods = [
-  { label: "Phone", value: "+91 96196 78085", href: phoneHref, external: false },
-  { label: "Email", value: "communication@eduvert.co", href: "mailto:communication@eduvert.co", external: false },
+  { label: "Phone", value: phoneDisplay, href: phoneHref, external: false },
+  { label: "Email", value: contactEmail, href: emailHref, external: false },
   { label: "WhatsApp", value: "Chat on WhatsApp", href: whatsAppHref, external: true },
 ]

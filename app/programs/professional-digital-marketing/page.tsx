@@ -8,11 +8,16 @@ import { ProgramBatches } from "@/components/programs/program-batches"
 import { EnrolmentBand, ProgramCareer } from "@/components/programs/program-career"
 import { ProgramCurriculum } from "@/components/programs/program-curriculum"
 import { flagshipQuestions } from "@/components/programs/program-content"
+import { ProgramAuthority } from "@/components/programs/program-authority"
+import { PlacedCompanies } from "@/components/programs/placed-companies"
 import { ProgramHero } from "@/components/programs/program-hero"
-import { SiteFooter } from "@/components/site-footer"
+import { ProgramTestimonials } from "@/components/programs/program-testimonials"
+import { LandingFooter } from "@/components/landing-footer"
 import { SiteHeader } from "@/components/site-header"
 import { vePage } from "@/ve/core/page"
 import { docForPage, seoOverrides } from "@/ve/core/server"
+import { flagshipToolGroups } from "@/components/tools/tool-catalog"
+import { ToolsSection } from "@/components/tools/tools-section"
 
 const metadata: Metadata = {
   title: "Professional Digital Marketing Program with AI · EduVert",
@@ -22,14 +27,25 @@ const metadata: Metadata = {
 function ProfessionalDigitalMarketingPage() {
   return (
     <>
-      <SiteHeader />
+      <SiteHeader landing />
       <main>
         <ProgramHero />
+        <ProgramAuthority />
         <PracticalLearning />
         <ProgramAudience />
         <ProgramCurriculum />
+        <ToolsSection
+          id="tools"
+          eyebrow="TOOLS & PLATFORMS"
+          title="Tools & Platforms You’ll Learn"
+          intro="Tools change; the approach doesn’t. You’ll practise on the platforms marketing teams use today, and learn the thinking that carries over to the next one."
+          groups={flagshipToolGroups}
+          footnote="…and 50+ more tools covered in class."
+        />
         <FlagshipComparison />
         <ProgramCareer />
+        <PlacedCompanies />
+        <ProgramTestimonials />
         <PageFaq
           id="flagship-questions"
           headingId="flagship-questions-heading"
@@ -48,7 +64,7 @@ function ProfessionalDigitalMarketingPage() {
         </div>
         <FlagshipStickyDemo />
       </main>
-      <SiteFooter />
+      <LandingFooter />
     </>
   )
 }

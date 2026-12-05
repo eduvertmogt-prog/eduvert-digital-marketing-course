@@ -9,8 +9,12 @@ const root = fileURLToPath(new URL(".", import.meta.url));
 
 /** Components whose elements the visual editor prepares automatically (see ve/core/vite-plugin.ts). */
 const VE_EXCLUDE = [
-  // The booking dialog holds the demo form (CRM enquiry flow): it stays in code.
-  "components/demo-dialog.tsx",
+  // The enquiry form sends to the CRM (app/api/demo → crm_outbox): its fields, wording and validation stay in code.
+  "components/enquiry-form.tsx",
+  "components/enquiry-scroll.tsx",
+  // Animation mechanics stay in code (scroll reveals, counting numbers).
+  "components/motion.tsx",
+  "components/count-up.tsx",
   "components/attribution-capture.tsx",
   // The enquiry form sends to the CRM: its fields, wording and validation stay in code.
   "components/contact/contact-form.tsx",

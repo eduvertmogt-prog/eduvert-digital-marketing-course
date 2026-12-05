@@ -61,7 +61,7 @@ export function MobileMenu({ pathname }: { pathname: string | null }) {
             </li>
           ))}
         </ul>
-        <a href={demoHref} className="my-3 flex min-h-12 items-center justify-center rounded-full bg-eduvert-action-primary px-3 text-center text-sm font-eduvert-600 text-eduvert-surface-white hover:bg-eduvert-action-hover">
+        <a href={demoHref} onClick={closeMenu} className="my-3 flex min-h-12 items-center justify-center rounded-full bg-eduvert-action-primary px-3 text-center text-sm font-eduvert-600 text-eduvert-surface-white hover:bg-eduvert-action-hover">
           Start Your Learning Journey
         </a>
       </nav>

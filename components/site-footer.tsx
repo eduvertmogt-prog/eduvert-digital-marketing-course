@@ -1,14 +1,21 @@
 import type { ReactNode } from "react"
+import { EnquiryBand } from "@/components/enquiry-band"
 import { SiteContactActions } from "@/components/site-contact-actions"
 import { VeShared } from "@/ve/core/shared"
 import { dataCourseHref, flagshipProgramHref, phoneHref, primaryNavigation, semCourseHref, seoCourseHref, smmCourseHref } from "@/components/site-nav"
 
-/** The site footer, edited once for every page in the editor's "Header and footer" document. */
-export function SiteFooter() {
+/**
+ * The site footer, edited once for every page in the editor's "Header and footer" document. The enquiry band above
+ * it is each page's own (`enquiry={false}` on pages whose hero already holds the enquiry form).
+ */
+export function SiteFooter({ enquiry = true }: { enquiry?: boolean }) {
   return (
-    <VeShared>
-      <SiteFooterContent />
-    </VeShared>
+    <>
+      {enquiry ? <EnquiryBand /> : null}
+      <VeShared>
+        <SiteFooterContent />
+      </VeShared>
+    </>
   )
 }
 

@@ -1,7 +1,8 @@
 import type { Metadata } from "next"
 import { DM_Sans } from "next/font/google"
 import { AttributionCapture } from "@/components/attribution-capture"
-import { DemoDialogProvider } from "@/components/demo-dialog"
+import { EnquiryScroll } from "@/components/enquiry-scroll"
+import { Motion } from "@/components/motion"
 import "./globals.css"
 
 const dmSans = DM_Sans({
@@ -22,7 +23,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={dmSans.variable}>
       <body className="font-eduvert">
         <AttributionCapture />
-        <DemoDialogProvider>{children}</DemoDialogProvider>
+        <EnquiryScroll>{children}</EnquiryScroll>
+        <Motion />
       </body>
     </html>
   )

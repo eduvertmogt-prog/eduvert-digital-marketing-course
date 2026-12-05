@@ -81,7 +81,7 @@ export function parseDemoRequest(body: unknown): DemoRequestCheck {
       courseLabel: typeof b.courseLabel === "string" && b.courseLabel ? b.courseLabel.slice(0, 200) : undefined,
       originPage: isContactForm ? "/contact" : typeof b.originPage === "string" && b.originPage ? b.originPage.slice(0, 200) : undefined,
       // The contact page's form keeps its form ID, so the CRM files it as before.
-      originForm: isContactForm ? "contact-live-class v1" : "demo-dialog v1",
+      originForm: isContactForm ? "contact-live-class v1" : "enquiry-form v1",
       message: isContactForm && typeof b.message === "string" ? b.message.trim().slice(0, 1000) || undefined : undefined,
       submissionId: submissionIdFrom(b.submissionId),
       attribution: cleanAttribution(b.attribution),

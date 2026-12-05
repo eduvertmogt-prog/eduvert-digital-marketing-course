@@ -50,7 +50,7 @@ test("phone only: accepted, saved like any other enquiry, and sent with name emp
   // Otherwise identical to a complete enquiry.
   assert.equal(payload.site, "dm")
   assert.equal(payload.submissionId, submissionId)
-  assert.equal(payload.formId, "demo-dialog")
+  assert.equal(payload.formId, "enquiry-form")
   assert.equal(payload.intent, "free_demo")
   assert.equal(payload.submittedAt, "2026-12-02T10:00:00.000Z")
   assert.deepEqual(payload.attribution, { page_url: "/sem-course" })
