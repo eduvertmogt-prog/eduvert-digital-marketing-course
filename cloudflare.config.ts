@@ -6,7 +6,11 @@ export default defineConfig({
     // vinext behind the visitor page cache (worker.ts → ve/core/page-cache.ts).
     entrypoint: "./worker.ts",
     compatibilityDate: "2026-11-03",
-    compatibilityFlags: ["nodejs_compat"],
+    // global_fetch_strictly_public: calls to the CRM (enquiries, editor sign-in) go out like any internet request.
+    // Without it, a fetch to another Worker on the same workers.dev subdomain never reaches that Worker.
+    compatibilityFlags: ["nodejs_compat", "global_fetch_strictly_public"],
+    // Workers Logs (free allowance), so errors and CPU use can be checked after a release.
+    observability: { enabled: true, headSamplingRate: 1 },
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
