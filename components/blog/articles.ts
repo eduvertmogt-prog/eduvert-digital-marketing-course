@@ -16,7 +16,7 @@ export const portfolioArticle: ArticleRecord = {
     height: 960,
   },
   featuredImage: {
-    src: "https://www.eduvert.co/wp-content/uploads/2026/10/HOW-TO-DECODE-SEARCH-ENGINE-ALGORITHMS-TO-STAY-AHEAD-IN-DIGITAL-MARKETING-12.png",
+    src: "/images/blog/how-to-decode-search-engine-algorithms.png",
     alt: "",
     width: 1400,
     height: 820,
