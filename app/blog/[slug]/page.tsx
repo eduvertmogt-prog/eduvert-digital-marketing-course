@@ -22,11 +22,13 @@ const key = (slug: string) => pageKey(`/blog/${slug}`)
 export async function generateMetadata({ params, searchParams }: BlogArticleRouteProps): Promise<Metadata> {
   const { slug } = await params
   const { doc } = await docForKey(key(slug), await searchParams)
+  const article = getArticle(slug)
   if (doc) {
     const post = postFromDoc(doc)
-    return { title: `${post.title} · EduVert`, description: post.summary, ...seoOverrides(doc) }
+    // An imported article whose summary staff haven't changed keeps the description search engines already have.
+    const description = article && post.summary === article.summary ? articlePageDescription(article) : post.summary
+    return { title: `${post.title} · EduVert`, description, ...seoOverrides(doc) }
   }
-  const article = getArticle(slug)
   if (!article) return { title: "Article · EduVert" }
   return {
     title: `${article.title} · EduVert`,
