@@ -46,6 +46,12 @@ export type LeadRequest = {
   /** "+91XXXXXXXXXX". */
   phone: string;
   answers: Answers;
+  /**
+   * Step 1: what the form already had chosen before the visitor reached the questions (the country of the page they
+   * are on, a country picked on the landing page, the course of a course page). It only files the case under that
+   * country or course; it is never reported as their answer.
+   */
+  context: Answers;
   attribution: Record<string, string>;
   /** What the visitor asked about elsewhere on the page (the budget guide's "Plan around ₹X"), if anything. */
   note: string;
@@ -71,8 +77,15 @@ export function parseLead(body: unknown, site: LeadSite): LeadCheck {
   if (!phone) return { ok: false, error: "Enter a 10-digit WhatsApp number.", field: "whatsapp" };
 
   const answers: Answers = {};
+  const context: Answers = {};
+  const raw = b.answers && typeof b.answers === "object" && !Array.isArray(b.answers) ? (b.answers as Record<string, unknown>) : {};
+  if (step === 1) {
+    for (const question of site.content.questions) {
+      const picked = pickedFor(question, raw[question.key]);
+      if (picked) context[question.key] = picked;
+    }
+  }
   if (step === 2) {
-    const raw = b.answers && typeof b.answers === "object" && !Array.isArray(b.answers) ? (b.answers as Record<string, unknown>) : {};
     for (const question of site.content.questions) {
       const picked = pickedFor(question, raw[question.key]);
       if (!picked) return { ok: false, error: question.missing, field: "answers" };
@@ -80,7 +93,7 @@ export function parseLead(body: unknown, site: LeadSite): LeadCheck {
     }
   }
   const note = typeof b.note === "string" ? b.note.trim().replace(/\s+/g, " ").slice(0, 300) : "";
-  return { ok: true, lead: { step, attemptId, name, phone, answers, attribution: cleanAttribution(b.attribution), note } };
+  return { ok: true, lead: { step, attemptId, name, phone, answers, context, attribution: cleanAttribution(b.attribution), note } };
 }
 
 /** The answers chosen for one question, if they are a valid choice: known options, one unless several are allowed. */
@@ -115,7 +128,8 @@ export function firstChoice(content: LeadFormContent, answers: Answers, key: str
 }
 
 /**
- * The enquiry as the CRM receives it (see the CRM's lib/intake/validate.ts). Step 1 alone has no answers. A step 2 saved
+ * The enquiry as the CRM receives it (see the CRM's lib/intake/validate.ts). Step 1 alone has no answers, but is filed
+ * under the country or course its page had already chosen. A step 2 saved
  * under its own ID (step 1 had already gone) names step 1 in continuesSubmissionId.
  */
 export function leadPayload(lead: LeadRequest, site: LeadSite, submissionId: string, submittedAt: string): Record<string, unknown> {
@@ -128,7 +142,8 @@ export function leadPayload(lead: LeadRequest, site: LeadSite, submissionId: str
     intent: site.intent,
     submittedAt,
     contact: { name: lead.name, phone: lead.phone },
-    program: complete ? site.program(lead.answers) : null,
+    // Step 1 alone: filed under the country or course the page had chosen, if any (lead.context).
+    program: site.program(complete ? lead.answers : lead.context),
     intake: complete ? (site.intake?.(lead.answers) ?? null) : null,
     answers: complete ? answerLines(site.content, lead.answers) : null,
     formComplete: complete,

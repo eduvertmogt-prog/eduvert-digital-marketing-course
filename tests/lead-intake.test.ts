@@ -92,6 +92,18 @@ test("step 1 is held; step 2 replaces it while the CRM has never been asked, els
   assert.equal(JSON.parse(String(fake.seen[0].params[1])).continuesSubmissionId, undefined, "step 2 replacing step 1 names nothing")
 })
 
+test("step 1 is filed under the course its page had chosen, without reporting it as an answer", () => {
+  const one = parseLead({ ...stepTwo, step: 1, answers: { courses: ["sem-course"], mode: ["made-up"] } }, leadSite)
+  assert.ok(one.ok)
+  const payload = leadPayload(one.lead, leadSite, attemptId, "2026-12-09T10:00:00.000Z")
+  assert.deepEqual(payload.program, { kind: "course", slug: "sem-course", label: "SEM & Performance Marketing" })
+  assert.equal(payload.answers, null)
+  assert.equal(payload.formComplete, false)
+  const bare = parseLead({ ...stepTwo, step: 1, answers: {} }, leadSite)
+  assert.ok(bare.ok)
+  assert.equal(leadPayload(bare.lead, leadSite, attemptId, "2026-12-09T10:00:00.000Z").program, null)
+})
+
 test("what the visitor asked about on the page goes to the CRM as the message, from step 1 on", () => {
   const one = parseLead({ ...stepTwo, step: 1, note: "  a yearly budget of about ₹30 L   for tuition " }, leadSite)
   assert.ok(one.ok)

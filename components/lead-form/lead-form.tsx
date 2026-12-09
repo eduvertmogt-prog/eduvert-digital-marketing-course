@@ -381,7 +381,7 @@ export function LeadForm({ content, privacyHref, save, mode = "dialog", linkHref
     const placement = inline ? "Form on page" : openerRef.current?.textContent?.replace(/\s+/g, " ").trim().slice(0, 80) || "Pop-up"
     let result: LeadSaveResult
     try {
-      result = await save({ step, attemptId: attemptRef.current, fullName: tidy(values.fullName, 120), whatsapp: values.whatsapp, answers: step === 2 ? values.answers : {}, placement, note: inline ? note : openNote })
+      result = await save({ step, attemptId: attemptRef.current, fullName: tidy(values.fullName, 120), whatsapp: values.whatsapp, answers: values.answers, placement, note: inline ? note : openNote })
     } catch {
       result = { ok: false, error: SAVE_ERROR }
     }
