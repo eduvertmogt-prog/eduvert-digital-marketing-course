@@ -1,0 +1,620 @@
+/*
+ * Lead form (pop-up and built-in). Only the tokens below differ between the two sites; everything else is shared.
+ * Digital Marketing: DM Sans, EduVert action blue (app/globals.css @theme).
+ */
+.lf-dialog,
+.lf-inline-wrap,
+.lf-cta {
+  --lf-font: var(--font-eduvert, "DM Sans", sans-serif);
+  --lf-ink: #24252b;
+  --lf-muted: #53535a;
+  --lf-line: #d9d3ce;
+  --lf-field: #f4f8fd;
+  --lf-accent: #1769c2;
+  --lf-accent-hover: #0f4c93;
+  --lf-accent-tint: #eaf5fe;
+  --lf-ring: rgb(23 105 194 / 22%);
+  --lf-danger: #b42318;
+  --lf-backdrop: rgb(20 21 26 / 72%);
+  --lf-heading-weight: 700;
+  --lf-cta-from: #1769c2;
+  --lf-cta-to: #3d9bd9;
+}
+
+/* ---------- Pop-up frame ---------- */
+
+.lf-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--lf-ink);
+  font-family: var(--lf-font);
+}
+
+.lf-dialog::backdrop {
+  background: var(--lf-backdrop);
+}
+
+.lf-overlay {
+  display: flex;
+  height: 100%;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.lf-sheet {
+  width: 100%;
+  max-height: 92%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px 20px max(16px, env(safe-area-inset-bottom));
+  border-radius: 22px 22px 0 0;
+  background: #fff;
+}
+
+.lf-sheet--split {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+
+@media (min-width: 640px) {
+  .lf-overlay {
+    align-items: center;
+    padding: 24px;
+  }
+
+  .lf-sheet {
+    max-width: 32rem;
+    max-height: min(40rem, calc(100dvh - 3rem));
+    padding: 24px;
+    border-radius: 22px;
+  }
+
+  .lf-sheet--split {
+    max-height: calc(100dvh - 3rem);
+    padding: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lf-dialog[open] .lf-sheet {
+    animation: lf-rise 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .lf-dialog[open]::backdrop {
+    animation: lf-fade 200ms ease-out;
+  }
+}
+
+@keyframes lf-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes lf-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Headings ---------- */
+
+.lf-close {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lf-ink);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lf-close:hover {
+  background: var(--lf-field);
+}
+
+.lf-close--float {
+  float: right;
+  margin-top: -4px;
+}
+
+.lf-title {
+  margin: 0 48px 0 0;
+  font-size: 1.75rem;
+  font-weight: var(--lf-heading-weight);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.lf-title--small {
+  margin: -4px 0 0;
+  font-size: 1.625rem;
+  line-height: 1.15;
+}
+
+.lf-lede {
+  clear: both;
+  margin: 8px 0 0;
+  color: var(--lf-muted);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.lf-sub {
+  margin: 4px 0 0;
+  color: var(--lf-muted);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.lf-step {
+  margin: 16px 0 0;
+  color: var(--lf-muted);
+  font-size: 0.8125rem;
+}
+
+.lf-step--caps {
+  margin-top: 6px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- Step 2 layout: fixed head, scrolling questions, fixed button ---------- */
+
+.lf-form--split {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.lf-head {
+  flex-shrink: 0;
+  padding: 8px 20px 0;
+}
+
+.lf-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lf-back {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lf-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lf-body {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px 20px 8px;
+}
+
+.lf-foot {
+  flex-shrink: 0;
+  padding: 12px 20px max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--lf-line);
+  background: #fff;
+}
+
+@media (min-width: 640px) {
+  .lf-head {
+    padding: 14px 24px 0;
+  }
+
+  .lf-body {
+    padding: 20px 24px 8px;
+  }
+
+  .lf-foot {
+    padding: 12px 24px 16px;
+  }
+}
+
+/* ---------- Fields ---------- */
+
+.lf-fields {
+  display: grid;
+  gap: 16px;
+}
+
+.lf-fields--first {
+  clear: both;
+  margin-top: 20px;
+}
+
+.lf-fields--second {
+  gap: 20px;
+}
+
+.lf-field,
+.lf-input,
+.lf-select {
+  scroll-margin: 16px;
+}
+
+.lf-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lf-group:focus {
+  outline: none;
+}
+
+.lf-label {
+  display: block;
+  padding: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.lf-hint {
+  margin: 4px 0 0;
+  color: var(--lf-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.lf-error {
+  margin: 6px 0 0;
+  color: var(--lf-danger);
+  font-size: 0.875rem;
+}
+
+.lf-input,
+.lf-phone,
+.lf-select {
+  width: 100%;
+  margin-top: 8px;
+  border: 1px solid var(--lf-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--lf-ink);
+  font: inherit;
+  font-size: 1rem;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.lf-input {
+  min-height: 52px;
+  padding: 0 12px;
+}
+
+.lf-input::placeholder,
+.lf-phone input::placeholder {
+  color: #8a8a91;
+}
+
+.lf-input:focus,
+.lf-select:focus,
+.lf-phone:focus-within {
+  border-color: var(--lf-accent);
+  box-shadow: 0 0 0 3px var(--lf-ring);
+  outline: none;
+}
+
+.lf-phone {
+  display: flex;
+  min-height: 52px;
+  overflow: hidden;
+}
+
+.lf-phone-code {
+  display: grid;
+  place-items: center;
+  padding: 0 12px;
+  background: var(--lf-field);
+  color: var(--lf-muted);
+  font-weight: 600;
+}
+
+.lf-phone input {
+  min-width: 0;
+  flex: 1;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+
+.lf-invalid {
+  border-color: var(--lf-danger);
+}
+
+.lf-invalid:focus,
+.lf-phone.lf-invalid:focus-within {
+  border-color: var(--lf-danger);
+  box-shadow: 0 0 0 3px rgb(180 35 24 / 18%);
+}
+
+/* ---------- Choices ---------- */
+
+.lf-chips {
+  display: grid;
+  margin-top: 8px;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.lf-chips--one {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.lf-choice {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--lf-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--lf-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.lf-choice:hover {
+  border-color: var(--lf-accent);
+}
+
+.lf-choice--on {
+  border-color: var(--lf-accent);
+  background: var(--lf-accent-tint);
+}
+
+.lf-choice:focus-visible,
+.lf-submit:focus-visible,
+.lf-close:focus-visible,
+.lf-back:focus-visible,
+.lf-cta:focus-visible {
+  outline: 2px solid var(--lf-accent);
+  outline-offset: 2px;
+}
+
+.lf-box {
+  display: grid;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid var(--lf-line);
+  border-radius: 4px;
+  background: #fff;
+  color: #fff;
+  font-size: 0.625rem;
+  line-height: 1;
+}
+
+.lf-choice--on .lf-box {
+  border-color: var(--lf-accent);
+  background: var(--lf-accent);
+}
+
+.lf-dot {
+  display: grid;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid var(--lf-line);
+  border-radius: 999px;
+}
+
+.lf-choice--on .lf-dot {
+  border-color: var(--lf-accent);
+}
+
+.lf-choice--on .lf-dot::after {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--lf-accent);
+  content: "";
+}
+
+/* ---------- Buttons and notes ---------- */
+
+.lf-submit {
+  display: inline-flex;
+  width: 100%;
+  min-height: 54px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lf-accent);
+  color: #fff;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.lf-submit:hover {
+  background: var(--lf-accent-hover);
+}
+
+.lf-submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.lf-submit--spaced {
+  margin-top: 24px;
+}
+
+.lf-alert {
+  margin: 0 0 8px;
+  color: var(--lf-danger);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.lf-note {
+  margin: 10px 0 0;
+  color: var(--lf-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.lf-note a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.lf-done {
+  clear: both;
+  margin-top: 20px;
+}
+
+.lf-done p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+/* ---------- The button that opens it (preview page) ---------- */
+
+.lf-cta {
+  display: inline-flex;
+  min-height: 56px;
+  align-items: center;
+  gap: 18px;
+  padding: 6px 6px 6px 28px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--lf-cta-from) 0%, var(--lf-cta-to) 100%);
+  color: #fff;
+  font-family: var(--lf-font);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: filter 120ms ease;
+}
+
+.lf-cta:hover {
+  filter: brightness(1.06);
+}
+
+.lf-cta-arrow {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--lf-accent);
+  font-size: 1.125rem;
+}
+
+/* ---------- Built into a page section: the section's own card is the frame ---------- */
+
+.lf-inline-wrap {
+  min-width: 0;
+  color: var(--lf-ink);
+  font-family: var(--lf-font);
+  text-align: left;
+}
+
+.lf-inline .lf-title {
+  margin-right: 0;
+  font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+}
+
+.lf-inline .lf-title--small {
+  font-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.625rem);
+}
+
+.lf-inline .lf-form--split {
+  display: block;
+}
+
+.lf-inline .lf-head,
+.lf-inline .lf-body,
+.lf-inline .lf-foot {
+  padding: 0;
+}
+
+.lf-inline .lf-head-row {
+  margin-top: -10px;
+}
+
+.lf-inline .lf-body {
+  margin-top: 20px;
+  overflow: visible;
+}
+
+.lf-inline .lf-foot {
+  margin-top: 20px;
+  border-top: 0;
+  background: none;
+}
+
+.lf-again {
+  display: block;
+  min-height: 44px;
+  margin: 8px auto 0;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--lf-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.lf-again:hover {
+  color: var(--lf-ink);
+}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { DM_Sans } from "next/font/google"
 import { AttributionCapture } from "@/components/attribution-capture"
-import { EnquiryScroll } from "@/components/enquiry-scroll"
+import { LeadFormPopUp } from "@/components/lead-form/site-lead-form"
 import { Motion } from "@/components/motion"
 import "./globals.css"
 
@@ -23,7 +23,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={dmSans.variable}>
       <body className="font-eduvert">
         <AttributionCapture />
-        <EnquiryScroll>{children}</EnquiryScroll>
+        {children}
+        <LeadFormPopUp />
         <Motion />
       </body>
     </html>

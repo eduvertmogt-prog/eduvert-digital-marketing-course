@@ -1,4 +1,4 @@
-/** Every lead button points at the enquiry form on its own page (see EnquiryScroll). */
+/** Every lead button links here; the lead form pop-up (components/lead-form/site-lead-form.tsx) opens for it. */
 export const demoHref = "#enquiry"
 export const liveClassSectionId = "live-class-demo"
 export const liveClassHref = `/#${liveClassSectionId}`
