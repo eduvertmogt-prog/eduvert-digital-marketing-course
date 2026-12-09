@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T00:00:00Z",
+  "title": "Design System: EduVert",
+  "extensions": {
+    "colorMeta": {
+      "canvas-warm": { "role": "neutral", "displayName": "Warm Cream", "canonical": "#fffbf7", "tonalRamp": ["#403f3e", "#73716f", "#a6a3a1", "#d9d5d2", "#fffcf9", "#fffdfb", "#fffefd", "#fffffe"] },
+      "surface-white": { "role": "neutral", "displayName": "Paper White", "canonical": "#ffffff", "tonalRamp": ["#404040", "#737373", "#a6a6a6", "#d9d9d9", "#f2f2f2", "#f7f7f7", "#fbfbfb", "#ffffff"] },
+      "text-primary": { "role": "neutral", "displayName": "Ink", "canonical": "#24252b", "tonalRamp": ["#09090b", "#101113", "#17181c", "#1f1f25", "#5b5c60", "#929295", "#c8c8ca", "#edeeee"] },
+      "text-secondary": { "role": "neutral", "displayName": "Graphite", "canonical": "#53535a", "tonalRamp": ["#151516", "#252528", "#36363a", "#47474c", "#7e7e83", "#a9a9ac", "#d4d4d6", "#f1f1f2"] },
+      "border-subtle": { "role": "neutral", "displayName": "Warm Hairline", "canonical": "#ede7e3", "tonalRamp": ["#3b3a39", "#6b6866", "#9a9694", "#c9c4c1", "#f2edea", "#f6f3f1", "#faf9f8", "#fefdfd"] },
+      "action-primary": { "role": "primary", "displayName": "EduVert Action Blue", "canonical": "#1769c2", "tonalRamp": ["#061a30", "#0a2f57", "#0f447e", "#1459a5", "#518ed1", "#8bb4e0", "#c5daf0", "#ecf3fa"] },
+      "action-hover": { "role": "primary", "displayName": "Night Blue", "canonical": "#0f4c93", "tonalRamp": ["#041325", "#072242", "#0a3160", "#0d417d", "#4b79ae", "#87a6c9", "#c3d2e4", "#ecf1f6"] },
+      "link": { "role": "primary", "displayName": "Reading Teal-Blue", "canonical": "#126f96", "tonalRamp": ["#041c26", "#083244", "#0c4862", "#0f5e80", "#4d93b0", "#88b7ca", "#c4dbe5", "#ecf3f7"] },
+      "brand-blue": { "role": "secondary", "displayName": "Sky Brand Blue", "canonical": "#57b7e2", "tonalRamp": ["#162e38", "#275266", "#397793", "#4a9cc0", "#81c9e9", "#abdbf0", "#d5edf8", "#f2f9fd"] },
+      "brand-yellow": { "role": "secondary", "displayName": "Sunny Brand Yellow", "canonical": "#f6cd65", "tonalRamp": ["#3e3319", "#6f5c2d", "#a08542", "#d1ae56", "#f8da8c", "#fae6b2", "#fdf2d8", "#fefbf3"] },
+      "tint-blue": { "role": "neutral", "displayName": "Pale Sky", "canonical": "#eaf5fe", "tonalRamp": ["#3a3d40", "#696e72", "#989fa5", "#c7d0d8", "#eff8fe", "#f4fafe", "#fafcff", "#fdfeff"] },
+      "tint-soft-blue": { "role": "neutral", "displayName": "Mist Blue", "canonical": "#f4f8fd", "tonalRamp": ["#3d3e3f", "#6e7072", "#9fa1a4", "#cfd3d7", "#f7fafe", "#fafcfe", "#fcfdfe", "#fefeff"] },
+      "tint-yellow": { "role": "neutral", "displayName": "Butter", "canonical": "#fff5db", "tonalRamp": ["#403d37", "#736e63", "#a69f8e", "#d9d0ba", "#fff8e4", "#fffaed", "#fffcf6", "#fffefc"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Page H1 only (from 1100px; display-mobile below)." },
+      "headline": { "displayName": "Headline", "purpose": "Section headings (from 1100px; headline-mobile below)." },
+      "title": { "displayName": "Title", "purpose": "Panel, aside and form headings; 23px below 1100px." },
+      "title-small": { "displayName": "Title Small", "purpose": "List-item and module titles, the track-record sentence; 20px below 1100px." },
+      "body-large": { "displayName": "Body Large", "purpose": "Section intros and the hero outcome line; 17px below 1100px." },
+      "body": { "displayName": "Body", "purpose": "Running text, 62-68ch in detail paragraphs." },
+      "label": { "displayName": "Label", "purpose": "Captions, facts line, chips, field labels, qualifiers." },
+      "button": { "displayName": "Button", "purpose": "All buttons and button-like links." }
+    },
+    "shadows": [
+      { "name": "resting-card", "value": "0 12px 32px color-mix(in srgb, var(--color-eduvert-text-primary) 6%, transparent)", "purpose": "Most-used card shadow across the site." },
+      { "name": "form-card", "value": "0 12px 32px rgb(36 37 43 / 8%)", "purpose": "The enquiry card." },
+      { "name": "sticky-panel", "value": "0 18px 40px -24px rgb(36 37 43 / 0.3)", "purpose": "Course-page sticky aside and closing form; bottom edge only." },
+      { "name": "open-module", "value": "0 14px 32px -24px rgb(36 37 43 / 0.3)", "purpose": "An open curriculum module." },
+      { "name": "hover-lift", "value": "0 10px 28px rgb(36 37 43 / 8%)", "purpose": "Cards marked data-lift, with translateY(-2px), mouse only." },
+      { "name": "nav-pill", "value": "0 8px 28px rgb(36 37 43 / 8%)", "purpose": "Desktop header navigation pill." },
+      { "name": "header-scrolled", "value": "0 1px 0 var(--color-eduvert-border-subtle), 0 8px 24px rgb(36 37 43 / 5%)", "purpose": "Sticky header once the page scrolls." },
+      { "name": "play-disc", "value": "0 6px 18px rgb(36 37 43 / 0.28)", "purpose": "Yellow play disc on voice-wall video tiles." }
+    ],
+    "motion": [
+      { "name": "ease-out-soft", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Default easing for reveals, press and lift." },
+      { "name": "reveal-rise", "value": "500ms ease-out-soft, from opacity 0 translateY(12px), stagger 55ms", "purpose": "Scroll entrances for main sections (components/motion.tsx)." },
+      { "name": "course-wall-in", "value": "760ms cubic-bezier(0.16, 1, 0.3, 1), from opacity 0.4 translateY(16px) blur(6px), stagger 90ms + 80ms", "purpose": "Voice wall tiles settle in once on load; visible without it." },
+      { "name": "press", "value": "scale(0.97), 160ms ease-out-soft", "purpose": "Press feedback on buttons." },
+      { "name": "reduced-motion", "value": "prefers-reduced-motion: no-preference gate", "purpose": "All motion is gated; content is visible without it." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "480px" },
+      { "name": "md", "value": "700px" },
+      { "name": "desktop", "value": "1100px" },
+      { "name": "wide-nav", "value": "1280px" },
+      { "name": "shell-max", "value": "1440px" }
+    ],
+    "rasterProvenance": [
+      { "path": "public/images/shorts/*.jpg", "source": "Existing site asset: student YouTube Short thumbnails.", "generated": false },
+      { "path": "public/images/companies/*", "source": "Existing site asset: logos of companies where students were placed.", "generated": false }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single main action: Book My Free Demo.",
+      "html": "<a class=\"ds-btn-primary\" href=\"#\">Book My Free Demo <svg width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" aria-hidden=\"true\"><path d=\"M3.5 9h10.3M9.5 4.7 14 9l-4.5 4.3\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>",
+      "css": ".ds-btn-primary { display: inline-flex; height: 52px; align-items: center; justify-content: center; gap: 8px; padding: 0 24px; border-radius: 8px; background: #1769c2; color: #fff; font-family: 'DM Sans', sans-serif; font-size: 15px; line-height: 21px; font-weight: 600; text-decoration: none; transition: background-color 0.2s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn-primary:hover { background: #0f4c93; } .ds-btn-primary:active { transform: scale(0.97); } .ds-btn-primary:focus-visible { outline: 2px solid #126f96; outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Call link beside the primary action.",
+      "html": "<a class=\"ds-btn-secondary\" href=\"#\">+91 96196 78085</a>",
+      "css": ".ds-btn-secondary { display: inline-flex; height: 52px; align-items: center; justify-content: center; padding: 0 20px; border-radius: 8px; border: 1px solid #ede7e3; background: #fff; color: #24252b; font-family: 'DM Sans', sans-serif; font-size: 15px; line-height: 21px; font-weight: 600; text-decoration: none; transition: background-color 0.2s ease; } .ds-btn-secondary:hover { background: #f4f8fd; } .ds-btn-secondary:focus-visible { outline: 2px solid #126f96; outline-offset: 2px; }"
+    },
+    {
+      "name": "Header Navigation",
+      "kind": "nav",
+      "refersTo": "nav-pill-item",
+      "description": "Desktop primary navigation in a white pill container.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" class=\"ds-nav-item\">Courses</a><a href=\"#\" class=\"ds-nav-item is-current\">Programs</a><a href=\"#\" class=\"ds-nav-item\">Placements</a><a href=\"#\" class=\"ds-nav-item\">Contact</a></nav>",
+      "css": ".ds-nav { display: inline-flex; gap: 2px; padding: 4px; border-radius: 999px; border: 1px solid #ede7e3; background: #fff; box-shadow: 0 8px 28px rgb(36 37 43 / 8%); font-family: 'DM Sans', sans-serif; } .ds-nav-item { display: flex; height: 40px; align-items: center; padding: 0 12px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #24252b; text-decoration: none; transition: color 0.18s ease, background-color 0.18s ease; } .ds-nav-item:hover, .ds-nav-item.is-current { background: #eaf5fe; color: #126f96; } .ds-nav-item:focus-visible { outline: 2px solid #126f96; outline-offset: 2px; }"
+    },
+    {
+      "name": "Topic Chip",
+      "kind": "chip",
+      "refersTo": "topic-chip",
+      "description": "Curriculum topics inside modules.",
+      "html": "<ul class=\"ds-chips\"><li class=\"ds-chip\">Keyword research</li><li class=\"ds-chip\">On-page SEO</li><li class=\"ds-chip\">Google Ads</li></ul>",
+      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; } .ds-chip { padding: 4px 12px; border-radius: 999px; border: 1px solid #ede7e3; background: #f4f8fd; color: #24252b; font-family: 'DM Sans', sans-serif; font-size: 14px; line-height: 21px; font-weight: 500; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Enquiry form field with its label inside the box.",
+      "html": "<label class=\"ds-field\"><span>Mobile number</span><input placeholder=\"10-digit mobile\" /></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 8px; border: 1px solid #ede7e3; background: #fff; font-family: 'DM Sans', sans-serif; } .ds-field span { font-size: 14px; line-height: 21px; font-weight: 500; color: #53535a; } .ds-field input { border: 0; background: transparent; font: inherit; font-size: 16px; line-height: 26.4px; color: #24252b; outline: none; } .ds-field input::placeholder { color: #53535a; } .ds-field:focus-within { outline: 2px solid #126f96; outline-offset: -2px; }"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "White panel with warm hairline; flat at rest.",
+      "html": "<div class=\"ds-panel\"><h3>Run a small search campaign</h3><p>Illustrative example of the work you practise.</p></div>",
+      "css": ".ds-panel { padding: 24px; border-radius: 16px; border: 1px solid #ede7e3; background: #fff; font-family: 'DM Sans', sans-serif; color: #24252b; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1); } .ds-panel h3 { margin: 0; font-size: 26px; line-height: 33.8px; font-weight: 600; } .ds-panel p { margin: 8px 0 0; font-size: 14px; line-height: 21px; color: #53535a; } .ds-panel:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgb(36 37 43 / 8%); }"
+    },
+    {
+      "name": "Lead Review Tile",
+      "kind": "custom",
+      "refersTo": "lead-quote-tile",
+      "description": "Voice wall: the one heavy blue field, a student quote set large.",
+      "html": "<figure class=\"ds-lead\"><svg width=\"34\" height=\"26\" viewBox=\"0 0 34 26\" fill=\"#f6cd65\" aria-hidden=\"true\"><path d=\"M0 26V15.6C0 6.9 4.6 1.7 13.3 0l1.6 3.9C9.8 5.3 7.4 8.2 7 12.3h6.4V26H0Zm19.1 0V15.6C19.1 6.9 23.7 1.7 32.4 0L34 3.9c-5.1 1.4-7.5 4.3-7.9 8.4h6.4V26H19.1Z\"/></svg><blockquote>The trainers made every topic practical.</blockquote><figcaption><b>Student name</b><span>Google review</span></figcaption></figure>",
+      "css": ".ds-lead { display: flex; flex-direction: column; gap: 32px; margin: 0; padding: 40px 36px; border-radius: 16px; background: #1769c2; color: #fff; font-family: 'DM Sans', sans-serif; } .ds-lead blockquote { margin: 20px 0 0; font-size: 44px; line-height: 50px; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; } .ds-lead figcaption { display: flex; flex-direction: column; gap: 2px; } .ds-lead b { font-size: 16px; } .ds-lead span { font-size: 14px; line-height: 21px; color: rgb(255 255 255 / 0.82); }"
+    },
+    {
+      "name": "Track Record Tile",
+      "kind": "custom",
+      "refersTo": "track-record-tile",
+      "description": "Figures stated as a sentence with the qualifier beneath, on the yellow field.",
+      "html": "<p class=\"ds-record\"><span class=\"ds-record-main\">5,000+ students trained over 15+ years.</span><span class=\"ds-record-note\">Placement assistance for every learner. Employment is not guaranteed.</span></p>",
+      "css": ".ds-record { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 20px 28px; border-radius: 16px; background: #f6cd65; color: #24252b; font-family: 'DM Sans', sans-serif; } .ds-record-main { font-size: 21px; line-height: 28.35px; font-weight: 700; } .ds-record-note { font-size: 14px; line-height: 21px; font-weight: 500; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Counsellor's Desk",
+    "overview": "A warm, well-lit desk where a counsellor lays out what a course really involves: cream paper underneath, white sheets on top, one blue folder that holds the thing worth reading first, one yellow card with the honest numbers. The system is calm and plain-spoken. It persuades with real students, concrete work and a stated fee, not with ornament.\n\nDensity is moderate: generous section padding (56px mobile, 96px desktop), content held in a 1440px shell, and a recurring two-column split where a short heading column (about 380px) sits beside the material it introduces. Surfaces are flat white panels with a warm hairline; depth is a faint, low shadow reserved for things that float (the sticky form, the open curriculum module, the scrolled header). Everything is set in DM Sans.\n\nThe shared course page (components/course-page, used by the five course routes) is the reference surface for new work. The ad landing pages under app/landing/ still use an older shared landing design and are not the reference.\n\nImagery is the institute's own: student video thumbnails (public/images/shorts/*.jpg), placed-company logos (public/images/companies), classroom photos and tool logos already on the site. No generated imagery ships. Icons are small drawn inline SVGs (check, arrow, plus, phone, quote mark).",
+    "keyCharacteristics": [
+      "Warm cream ground with white panels and a warm hairline border.",
+      "EduVert blue as the one heavy colour field; brand yellow as the second field for track record and fee.",
+      "One family, DM Sans, with a bold 700 display and 600 titles.",
+      "16px panel corners, 8px button corners, pill chips and navigation.",
+      "Real student voices and honest qualifiers carried in the layout, not tucked away."
+    ],
+    "rules": [
+      { "name": "The Two Fields Rule", "body": "Only two colours ever fill a block: Action Blue (the one heavy field per view, such as the lead review) and Brand Yellow (track record, fee). Everything else is cream, white or a pale tint.", "section": "colors" },
+      { "name": "The Fee Is Yellow Rule", "body": "Money is set on or next to yellow: the fee row of the comparison table and the closing section use Butter; the hero fee sits in plain Ink beside the primary button.", "section": "colors" },
+      { "name": "The No Eyebrow Rule", "body": "Headings stand alone. No small uppercase or tracked label sits above a heading; the heading and its intro paragraph carry the meaning.", "section": "typography" },
+      { "name": "The Tabular Money Rule", "body": "Fees, totals, step numbers and timetables use tabular figures.", "section": "typography" },
+      { "name": "The Float Earns Shadow Rule", "body": "A surface gets a shadow only when it floats (sticky, open, hovered, scrolled-over). Static panels use the hairline.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do start new pages from the course page's grammar: alternating section grounds, a 380px heading column beside content, ruled lists, 16px white panels with a hairline.",
+      "Do keep one heavy Action Blue field per view and use Brand Yellow as its only partner field.",
+      "Do state figures in a sentence with their qualifier at Label size directly beneath (\"Employment is not guaranteed.\").",
+      "Do number items only when order matters; otherwise use the Action Blue check.",
+      "Do keep exactly one enquiry form per page at #enquiry; other demo buttons glide to it.",
+      "Do move only opacity and transform (the voice wall's one-time blur is the exception), 150 to 760ms, ease-out (cubic-bezier(0.22, 1, 0.36, 1) by default), gated on prefers-reduced-motion: no-preference, with content visible without motion."
+    ],
+    "donts": [
+      "Don't put eyebrow or kicker labels above headings.",
+      "Don't use a row of big standalone numbers as a stats band.",
+      "Don't use thick coloured side borders on cards or list items.",
+      "Don't add shadows to static panels; the hairline carries separation.",
+      "Don't crop landscape thumbnails into portrait tiles where text breaks; drop the asset instead.",
+      "Don't introduce a second typeface."
+    ]
+  }
+}

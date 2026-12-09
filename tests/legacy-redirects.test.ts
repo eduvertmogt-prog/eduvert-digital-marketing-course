@@ -27,12 +27,19 @@ test("old pages go to their replacements, keeping ad parameters", () => {
 })
 
 test("bare eduvert.co goes to www in one step; other addresses and forms are left alone", () => {
-  assert.equal(location("https://eduvert.co/sem-course?x=1"), "301 https://www.eduvert.co/sem-course?x=1")
+  assert.equal(location("https://eduvert.co/about?x=1"), "301 https://www.eduvert.co/about?x=1")
   assert.equal(location("https://eduvert.co/study-in-usa/"), "301 https://eduvertoverseas.com/study-in-usa")
   assert.equal(location("https://eduvert.co/digital-marketing/"), "301 https://www.eduvert.co/programs/professional-digital-marketing")
-  assert.equal(location("https://www.eduvert.co/sem-course"), null)
+  assert.equal(location("https://www.eduvert.co/about"), null)
   assert.equal(location("https://x.workers.dev/digital-marketing"), "301 https://x.workers.dev/programs/professional-digital-marketing")
   assert.equal(location("https://eduvert.co/api/demo", "POST"), null)
+})
+
+test("the course pages and the ad landing page are served, not redirected", () => {
+  for (const path of ["/programs/professional-digital-marketing", "/seo-course-in-navi-mumbai", "/sem-course", "/smm-course", "/data-analytics-python"]) {
+    assert.equal(location(`https://www.eduvert.co${path}?gclid=abc`), null, path)
+  }
+  assert.equal(location("https://www.eduvert.co/landing/programs/professional-digital-marketing?gclid=abc"), null)
 })
 
 test("no redirect hides a page this website serves", () => {

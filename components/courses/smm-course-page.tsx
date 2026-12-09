@@ -211,7 +211,7 @@ function FinalCta({ course }: { course: Course }) {
   )
 }
 
-const practicalLabels = [
+export const practicalLabels = [
   { number: "01", label: "CALENDAR", detail: "Build content calendars" },
   { number: "02", label: "CAMPAIGN", detail: "Practice campaign creation" },
   { number: "03", label: "AUDIENCE", detail: "Work on audience targeting assignments" },

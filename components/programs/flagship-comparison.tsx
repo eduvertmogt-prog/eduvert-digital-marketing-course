@@ -1,7 +1,7 @@
 import { CourseComparison } from "@/components/courses/course-comparison"
 import { programFees } from "@/components/program-fees"
 
-const comparisonRows = [
+export const comparisonRows = [
   {
     question: "What will I build?",
     answer: "Work on live campaigns and build a complete digital marketing strategy for your capstone.",

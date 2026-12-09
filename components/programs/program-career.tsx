@@ -3,7 +3,7 @@ import { programFees } from "@/components/program-fees"
 import { CounsellorActions } from "@/components/programs/counsellor-actions"
 import { careerSteps } from "@/components/programs/program-content"
 
-const careerPaths = [
+export const careerPaths = [
   {
     role: "SEO Executive",
     portfolio: "Show how you audited a website, researched keywords, and recommended changes to help customers find it in search.",

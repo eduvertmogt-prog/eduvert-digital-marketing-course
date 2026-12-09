@@ -8,6 +8,10 @@ export const syllabusHref = "/downloads/eduvert-digital-marketing-syllabus.pdf"
 
 export const coursesHref = "/programs"
 
+/**
+ * The five course pages (one shared design: components/course-page). The one ad landing page,
+ * /landing/programs/professional-digital-marketing, is never linked from the main site.
+ */
 export const flagshipProgramHref = "/programs/professional-digital-marketing"
 
 export const seoCourseHref = "/seo-course-in-navi-mumbai"

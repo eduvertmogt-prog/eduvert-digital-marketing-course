@@ -211,7 +211,7 @@ function FinalCta({ course }: { course: Course }) {
   )
 }
 
-const practicalLabels = [
+export const practicalLabels = [
   { number: "01", label: "EXCEL", detail: "Analyze data in Excel" },
   { number: "02", label: "PYTHON", detail: "Practice working with data in Python and Pandas" },
   { number: "03", label: "PROJECT", detail: "Complete an assignment or project" },

@@ -76,7 +76,7 @@ function ToolGrid({ tools, columns }: { tools: ToolItem[]; columns: "grouped" | 
   )
 }
 
-function ToolBadge({ name }: { name: string }) {
+export function ToolBadge({ name }: { name: string }) {
   const mark = toolMark(name)
 
   if (mark.image) {

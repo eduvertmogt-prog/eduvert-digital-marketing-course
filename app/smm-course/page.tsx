@@ -1,29 +1,20 @@
 import type { Metadata } from "next"
-import { notFound } from "next/navigation"
-import { CourseDetailPage } from "@/components/courses/course-detail-page"
-import { getCourseBySlug } from "@/components/courses/course-data"
+import { CoursePage } from "@/components/course-page/course-page"
+import { coursePages } from "@/components/course-page/course-page-data"
 import { vePage } from "@/ve/core/page"
-import { docForPage, seoOverrides } from "@/ve/core/server"
-import { getVeDoc } from "@/ve/core/runtime-server"
+import { docForPage, seoMetadata } from "@/ve/core/server"
 
-const course = getCourseBySlug("smm-course")
+const course = coursePages["smm-course"]
 
-const metadata: Metadata = {
-  title: course ? `${course.title} · EduVert` : "EduVert",
-  description: course?.description,
+/** Search and sharing fields staff set in the editor, over the course's own. */
+export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }): Promise<Metadata> {
+  const { doc } = await docForPage(course.path, await searchParams)
+  return seoMetadata(doc, { title: course.metaTitle, description: course.metaDescription })
 }
 
 function SmmCoursePage() {
-  if (!course) notFound()
-  return <CourseDetailPage course={course} doc={getVeDoc()} />
+  return <CoursePage slug="smm-course" />
 }
 
-
-/** Search and sharing fields staff set in the editor, over the coded ones. */
-export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }): Promise<Metadata> {
-  const { doc } = await docForPage("/smm-course", await searchParams)
-  return { ...metadata, ...seoOverrides(doc) }
-}
-
-// Visitors get the published edits (one KV read); signed-in staff in the editor get the draft.
-export default vePage({ path: "/smm-course", template: "course" }, SmmCoursePage)
+// The shared course design (components/course-page).
+export default vePage({ path: course.path }, SmmCoursePage)

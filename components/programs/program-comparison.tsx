@@ -1,7 +1,12 @@
 import { comparedPrograms } from "@/components/programs/program-content"
 import type { ComparedProgram } from "@/components/programs/program-content"
 
-const comparisonColumns = "grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.35fr)_minmax(0,0.65fr)_minmax(0,0.95fr)_minmax(0,0.65fr)]"
+// The "Course details" column shows only while a course has a page to link to (none do while the course pages are
+// landing pages; see components/site-nav.ts).
+const showDetails = comparedPrograms.some((program) => program.href)
+const comparisonColumns = showDetails
+  ? "grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.35fr)_minmax(0,0.65fr)_minmax(0,0.95fr)_minmax(0,0.65fr)]"
+  : "grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.35fr)_minmax(0,0.65fr)_minmax(0,0.95fr)]"
 
 export function ProgramComparison() {
   return (
@@ -21,7 +26,7 @@ export function ProgramComparison() {
             <span>BEST SUITED FOR</span>
             <span>DURATION</span>
             <span>FEE</span>
-            <span>COURSE DETAILS</span>
+            {showDetails ? <span>COURSE DETAILS</span> : null}
           </div>
           {comparedPrograms.map((program) => (
             <ComparisonRow key={program.name} program={program} />
@@ -68,6 +73,7 @@ function ComparisonCard({ program }: { program: ComparedProgram }) {
 }
 
 function DetailsLink({ program }: { program: ComparedProgram }) {
+  if (!program.href) return null
   return (
     <a href={program.href} target={program.external ? "_blank" : undefined} rel={program.external ? "noopener noreferrer" : undefined} className="eduvert-button text-eduvert-link">
       View details →

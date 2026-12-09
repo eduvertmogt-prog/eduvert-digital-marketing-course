@@ -34,9 +34,11 @@ export function ProgramCatalog() {
               </ul>
             </div>
           </div>
-          <a href={flagshipCourse.href} className="flex h-12 w-full items-center justify-center rounded-eduvert-8 bg-eduvert-action-primary eduvert-button text-eduvert-surface-white hover:bg-eduvert-action-hover min-[1100px]:w-[170px]">
-            {flagshipCourse.action}
-          </a>
+          {flagshipCourse.href ? (
+            <a href={flagshipCourse.href} className="flex h-12 w-full items-center justify-center rounded-eduvert-8 bg-eduvert-action-primary eduvert-button text-eduvert-surface-white hover:bg-eduvert-action-hover min-[1100px]:w-[170px]">
+              {flagshipCourse.action}
+            </a>
+          ) : null}
         </article>
         <div id="focused-courses" className="grid gap-6 min-[1100px]:grid-cols-2 min-[1100px]:gap-x-6 min-[1100px]:gap-y-6">
           {focusedCourses.map((course) => (
@@ -66,9 +68,11 @@ function FocusedCourseCard({ course }: { course: FocusedCourse }) {
         <div className="mt-auto flex flex-col gap-3">
           <p className="eduvert-support font-eduvert-500 text-eduvert-text-secondary">{course.duration}</p>
           <FeeFigure fee={feeForFocusedCourse(course.id)} showTotal={false} />
-          <a href={course.href} target={course.external ? "_blank" : undefined} rel={course.external ? "noopener noreferrer" : undefined} className="inline-flex items-center gap-2 eduvert-button text-eduvert-text-primary">
-            View Course <span className="font-eduvert-500 text-eduvert-text-secondary" aria-hidden="true">→</span>
-          </a>
+          {course.href ? (
+            <a href={course.href} target={course.external ? "_blank" : undefined} rel={course.external ? "noopener noreferrer" : undefined} className="inline-flex items-center gap-2 eduvert-button text-eduvert-text-primary">
+              View Course <span className="font-eduvert-500 text-eduvert-text-secondary" aria-hidden="true">→</span>
+            </a>
+          ) : null}
         </div>
       </div>
     </article>

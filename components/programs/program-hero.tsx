@@ -2,7 +2,7 @@ import { CourseHero } from "@/components/course-hero"
 import { flagshipBooking } from "@/components/programs/flagship-booking"
 
 /** Copy supplied by the client (Hero Banner Content, Dec 2026). */
-const highlights = [
+export const highlights = [
   "120+ Hours of Practical Training",
   "Live Campaigns & Real Projects",
   "AI-Integrated Curriculum",

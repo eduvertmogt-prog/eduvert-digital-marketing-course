@@ -6,7 +6,7 @@
  * copy was the pre-2020 "dentsu aegis network" logo). Heights are set per logo
  * so the wordmarks look the same size rather than measure the same size.
  */
-const companies = [
+export const companies = [
   { name: "WebMD", src: "/images/companies/webmd.png", width: 800, height: 200, className: "h-7 min-[1100px]:h-9" },
   { name: "dentsu", src: "/images/companies/dentsu.svg", width: 402, height: 85, className: "h-6 min-[1100px]:h-8" },
   { name: "Zomato", src: "/images/companies/zomato.png", width: 800, height: 171, className: "h-6 min-[1100px]:h-8" },

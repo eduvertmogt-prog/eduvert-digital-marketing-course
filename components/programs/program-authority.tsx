@@ -6,7 +6,7 @@ import { CountUp } from "@/components/count-up"
  * "100%" is worded as placement assistance, not "students placed": the page
  * also states that employment is not guaranteed, and the two must agree.
  */
-const stats = [
+export const stats = [
   { value: "5,000+", label: "Students Trained" },
   { value: "100%", label: "Placement Assistance" },
   { value: "15+", label: "Years of Expertise" },

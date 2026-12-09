@@ -56,8 +56,6 @@ export const LISTS = {
   enquiry: { min: 1, max: 8, fields: { text: { max: 140, required: true } } },
 } satisfies Record<string, ListRule>
 
-const FEE_LOCK = { lock: "all" as const, why: "The fee comes from the fee table the CRM also uses, so it can't be typed, restyled or hidden here." }
-
 /**
  * The header, footer and mobile menu are one site-wide document ("Header and footer"): every page shows it. On any
  * other page they are locked and say where to edit them. Their files are marked shared in vite.config.ts.
@@ -81,44 +79,17 @@ export interface DocEntry {
   sitewide?: boolean
 }
 
-/**
- * The four course pages render one coded design (components/courses/course-detail-page.tsx). Its element ids start
- * with "seo." because the SEO course page was prepared first; they are the same on every course page.
- */
-const COURSE_RULES: DocRules = {
-  elements: { "seo.hero.price": FEE_LOCK },
-  lists: {
-    "seo.practical": LISTS.practical,
-    "seo.faqs": LISTS.faqs,
-    "seo.curriculum": LISTS.curriculum,
-    "seo.curriculum.*.topics": LISTS.topics,
-    "seo.tools": LISTS.tools,
-    "seo.audience": LISTS.audience,
-  },
-}
-/** SEM, SMM and Data Analytics: each has its own design and its own lists (ids start with the page's prefix). */
-const focusedRules = (p: string, extra: DocRules["lists"] = {}): DocRules => ({
-  elements: { "seo.hero.price": FEE_LOCK },
-  lists: {
-    [`${p}.practical`]: LISTS.steps,
-    [`${p}.curriculum`]: LISTS.curriculum,
-    [`${p}.curriculum.*.topics`]: LISTS.topics,
-    [`${p}.skills`]: LISTS.skills,
-    [`${p}.faqs`]: LISTS.faqs,
-    ...extra,
-  },
-})
-const COURSES = [
-  { path: "/seo-course-in-navi-mumbai", title: "SEO course", rules: COURSE_RULES },
-  { path: "/sem-course", title: "SEM course", rules: focusedRules("sem", { "sem.audience": LISTS.audienceCards }) },
-  { path: "/smm-course", title: "Social media marketing course", rules: focusedRules("smm", { "smm.tools": LISTS.tools, "smm.audience": LISTS.audience, "smm.enquiry": LISTS.enquiry }) },
-  { path: "/data-analytics-python", title: "Data analytics with Python course", rules: focusedRules("da", { "da.tools": LISTS.tools, "da.audience": LISTS.audience, "da.enquiry": LISTS.enquiry }) },
-]
 /** Coded pages prepared for the editor (every element is prepared by the build plugin; see vite.config.ts). */
 const PAGES: { path: string; title: string; group: string }[] = [
   { path: "/", title: "Home page", group: "Main pages" },
   { path: "/programs", title: "Programs", group: "Main pages" },
-  { path: "/programs/professional-digital-marketing", title: "Professional Digital Marketing program", group: "Main pages" },
+  { path: "/landing/programs/professional-digital-marketing", title: "Professional Digital Marketing program (ad landing page)", group: "Landing pages" },
+  // The five course pages: one shared design (components/course-page), linked from the main site.
+  { path: "/programs/professional-digital-marketing", title: "Professional Digital Marketing program", group: "Course pages" },
+  { path: "/seo-course-in-navi-mumbai", title: "SEO course", group: "Course pages" },
+  { path: "/sem-course", title: "SEM course", group: "Course pages" },
+  { path: "/smm-course", title: "Social media marketing course", group: "Course pages" },
+  { path: "/data-analytics-python", title: "Data analytics with Python course", group: "Course pages" },
   { path: "/about", title: "About", group: "Main pages" },
   { path: "/contact", title: "Contact", group: "Main pages" },
   { path: "/batches", title: "Batches", group: "Main pages" },
@@ -133,15 +104,6 @@ const PAGES: { path: string; title: string; group: string }[] = [
 
 const docs: Record<string, DocEntry> = {
   ...Object.fromEntries(PAGES.map((p) => [`page:${p.path}`, { kind: "fixed" as const, title: p.title, path: p.path, group: p.group }])),
-  ...Object.fromEntries(COURSES.map((c) => [`page:${c.path}`, { kind: "fixed" as const, title: c.title, path: c.path, group: "Course pages", template: "course", rules: c.rules }])),
-  "template:course": {
-    kind: "template",
-    title: "Course page design (shared by 4 courses)",
-    path: COURSES[0].path,
-    group: "Shared templates",
-    usedBy: COURSES.map((c) => c.path),
-    rules: { elements: { "*": { lock: "content", why: "This is the shared course design: change colours, sizes and spacing here for every course page. Words, lists and photos are edited on each course page." } } },
-  },
   [SHARED.key]: {
     kind: "template",
     title: "Header and footer (every page)",

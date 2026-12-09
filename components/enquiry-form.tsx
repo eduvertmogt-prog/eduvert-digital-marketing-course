@@ -33,10 +33,12 @@ interface EnquiryFormProps {
   header?: ReactNode
   /** Shown under the consent line, e.g. the syllabus link. */
   footer?: ReactNode
+  /** Hide the small capitals label above the form title (course pages lead with the title alone). */
+  hideEyebrow?: boolean
   className?: string
 }
 
-export function EnquiryForm({ courseSlug, courseLabel, header, footer, className = "" }: EnquiryFormProps) {
+export function EnquiryForm({ courseSlug, courseLabel, header, footer, hideEyebrow = false, className = "" }: EnquiryFormProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const titleId = useId()
   const defaults: EnquiryRequest = { intent: "free_demo", courseSlug, courseLabel }
@@ -123,6 +125,7 @@ export function EnquiryForm({ courseSlug, courseLabel, header, footer, className
           status={status}
           serverError={serverError}
           header={header}
+          hideEyebrow={hideEyebrow}
           onSubmit={submit}
         />
       )}
@@ -146,6 +149,7 @@ function EnquiryFields({
   status,
   serverError,
   header,
+  hideEyebrow = false,
   onSubmit,
 }: {
   titleId: string
@@ -153,6 +157,7 @@ function EnquiryFields({
   status: FormStatus
   serverError: string
   header?: ReactNode
+  hideEyebrow?: boolean
   onSubmit: (values: EnquiryValues) => Promise<void>
 }) {
   const fieldId = useId()
@@ -191,7 +196,7 @@ function EnquiryFields({
     >
       {header}
       <div className="grid gap-1">
-        <p className="eduvert-support font-eduvert-700 tracking-[0.09em] text-eduvert-action-primary">{copy.eyebrow}</p>
+        {hideEyebrow ? null : <p className="eduvert-support font-eduvert-700 tracking-[0.09em] text-eduvert-action-primary">{copy.eyebrow}</p>}
         <h2 id={titleId} className="eduvert-h3 tracking-[-0.02em] text-eduvert-text-primary">{copy.title}</h2>
         <p className="eduvert-support text-eduvert-text-secondary">{copy.sub}</p>
       </div>

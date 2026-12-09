@@ -1,4 +1,4 @@
-const audiences = [
+export const audiences = [
   {
     name: "Freshers",
     detail: "Learn the fundamentals, practise on live campaigns, and build a project you can discuss in your first digital marketing interview.",

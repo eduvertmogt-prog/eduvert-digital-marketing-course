@@ -224,7 +224,7 @@ function feeDetail(slug: string) {
   return `GST ${fee.gst} · Total ${fee.total}`
 }
 
-const practicalSteps = [
+export const practicalSteps = [
   {
     number: "01",
     label: "PLAN",
