@@ -62,7 +62,9 @@ export type LeadSaveData = { step: 1 | 2; attemptId: string; fullName: string; w
 /** The site's answer: saved (with the CRM's case reference when it came back in time), or what to fix. */
 export type LeadSaveResult = { ok: true; reference?: string } | { ok: false; error: string; field?: "fullName" | "whatsapp" | "answers" }
 
-type OpenRequest = { preset?: Answers; note?: string }
+/** `opener`: the button pressed, when the caller knows it (a click made before the page finished loading is replayed
+ * later, after this form's own click watcher would have seen it). */
+type OpenRequest = { preset?: Answers; note?: string; opener?: HTMLElement | null }
 type Values = { fullName: string; whatsapp: string; answers: Answers }
 type Errors = Record<string, string>
 type Step = 1 | 2
@@ -269,9 +271,9 @@ export function LeadForm({ content, privacyHref, save, mode = "dialog", linkHref
       if (el) lastPress = { el, at: Date.now() }
     }
     const onRequest = (event: Event) => {
-      const focused = document.activeElement instanceof HTMLElement && document.activeElement.matches("a, button") ? document.activeElement : null
-      const active = lastPress && Date.now() - lastPress.at < 2000 ? lastPress.el : focused
       const detail = (event as CustomEvent<OpenRequest>).detail
+      const focused = document.activeElement instanceof HTMLElement && document.activeElement.matches("a, button") ? document.activeElement : null
+      const active = detail?.opener ?? (lastPress && Date.now() - lastPress.at < 2000 ? lastPress.el : focused)
       const preset = detail?.preset ?? presetFromLinkRef.current?.(active ?? document.body)
       openForm(active, preset, detail?.note ?? "")
     }
