@@ -1,17 +1,18 @@
 import type { Metadata } from "next"
 import { FlagshipStickyDemo } from "@/components/programs/flagship-booking"
 import { FlagshipComparison } from "@/components/programs/flagship-comparison"
-import { PageFaq } from "@/components/programs/page-faq"
 import { PracticalLearning } from "@/components/programs/practical-learning"
 import { ProgramAudience } from "@/components/programs/program-audience"
 import { ProgramBatches } from "@/components/programs/program-batches"
-import { EnrolmentBand, ProgramCareer } from "@/components/programs/program-career"
+import { ProgramCareer } from "@/components/programs/program-career"
 import { ProgramCurriculum } from "@/components/programs/program-curriculum"
-import { flagshipQuestions } from "@/components/programs/program-content"
-import { ProgramAuthority } from "@/components/programs/program-authority"
-import { PlacedCompanies } from "@/components/programs/placed-companies"
-import { ProgramHero } from "@/components/programs/program-hero"
-import { ProgramTestimonials } from "@/components/programs/program-testimonials"
+import { CtaBand } from "@/components/landing-flagship/cta-band"
+import { DemoSteps } from "@/components/landing-flagship/demo-steps"
+import { LandingFaq } from "@/components/landing-flagship/landing-faq"
+import { LandingHero } from "@/components/landing-flagship/landing-hero"
+import { LandingReviews } from "@/components/landing-flagship/landing-reviews"
+import { ReadyToStart } from "@/components/landing-flagship/ready-to-start"
+import { TrustStrip } from "@/components/landing-flagship/trust-strip"
 import { LandingFooter } from "@/components/landing-footer"
 import { SiteHeader } from "@/components/site-header"
 import { vePage } from "@/ve/core/page"
@@ -24,16 +25,23 @@ const metadata: Metadata = {
   description: "Learn digital marketing with AI in four months. Explore seven modules, live campaigns, a capstone, certification, and placement support in Navi Mumbai or live online.",
 }
 
+/**
+ * The flagship ad landing page, Variation 2 (EduVert landing page recommendation, Dec 2026): the demo form and the
+ * GST-inclusive fee in the hero, proof right after it, a call to action after the curriculum, one reviews block under
+ * the Google rating, how the free demo works, and the decision questions first in the FAQs. Sections not named in
+ * the recommendation are unchanged.
+ */
 function ProfessionalDigitalMarketingPage() {
   return (
     <>
       <SiteHeader landing />
       <main>
-        <ProgramHero />
-        <ProgramAuthority />
+        <LandingHero />
+        <TrustStrip />
         <PracticalLearning />
-        <ProgramAudience />
         <ProgramCurriculum />
+        <CtaBand />
+        <LandingReviews />
         <ToolsSection
           id="tools"
           eyebrow="TOOLS & PLATFORMS"
@@ -42,26 +50,13 @@ function ProfessionalDigitalMarketingPage() {
           groups={flagshipToolGroups}
           footnote="…and 50+ more tools covered in class."
         />
+        <ProgramAudience />
+        <DemoSteps />
         <FlagshipComparison />
         <ProgramCareer />
-        <PlacedCompanies />
-        <ProgramTestimonials />
-        <PageFaq
-          id="flagship-questions"
-          headingId="flagship-questions-heading"
-          title="Program FAQs"
-          questions={flagshipQuestions}
-          groupHeadings={{
-            beginner: "Who the program is for",
-            included: "Course work and certification",
-            "career-support": "Career support",
-            "live-online": "Class formats and fees",
-          }}
-        />
-        <div id="flagship-enrolment">
-          <ProgramBatches />
-          <EnrolmentBand />
-        </div>
+        <LandingFaq />
+        <ProgramBatches />
+        <ReadyToStart />
         <FlagshipStickyDemo />
       </main>
       <LandingFooter />

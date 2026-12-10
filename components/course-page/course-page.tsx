@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react"
 import { coursePages, instituteProof, type CoursePageData, type CourseSlug } from "@/components/course-page/course-page-data"
 import { VideoTile } from "@/components/course-page/video-tile"
 import { EnquiryForm } from "@/components/enquiry-form"
+import { GoogleRatingBadge } from "@/components/google-rating"
 import { ShortCard } from "@/components/shorts"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
@@ -60,6 +61,7 @@ function Hero({ course }: { course: CoursePageData }) {
               <li aria-current="page" className="min-w-0 truncate font-eduvert-500 text-eduvert-text-primary">{course.name}</li>
             </ol>
           </nav>
+          <GoogleRatingBadge />
           <div className="flex flex-col gap-3 min-[1100px]:gap-4">
             <h1 id="course-title" className="eduvert-h1 text-balance text-eduvert-text-primary">{course.title}</h1>
             <p className="eduvert-body-large text-pretty text-eduvert-text-secondary">{course.outcome}</p>

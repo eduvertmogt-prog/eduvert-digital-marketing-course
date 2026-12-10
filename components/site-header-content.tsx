@@ -6,8 +6,8 @@ import { phoneDisplay } from "@/components/contact-details"
 import { demoHref, phoneHref, primaryNavigation } from "@/components/site-nav"
 
 /**
- * `landing`: for lead-generation pages. Logo (not a link), phone and the demo
- * button only: no menus, so visitors stay on the page.
+ * `landing`: for lead-generation pages. Logo (not a link), phone and the "Start Your Learning Journey" button only
+ * (it opens the demo form; "Start Learning" on small phones): no menus, so visitors stay on the page.
  */
 /** The header's content; SiteHeader (site-header.tsx) gives it the site-wide editor document. */
 export function SiteHeaderContent({ landing = false }: { landing?: boolean }) {
@@ -62,7 +62,8 @@ function LandingHeader() {
             href={demoHref}
             className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-eduvert-action-primary px-4 text-sm font-eduvert-600 text-eduvert-surface-white hover:bg-eduvert-action-hover min-[1100px]:min-h-12 min-[1100px]:px-5"
           >
-            Book a Free Demo
+            <span className="min-[480px]:hidden">Start Learning</span>
+            <span className="hidden min-[480px]:inline">Start Your Learning Journey</span>
           </a>
         </div>
       </div>

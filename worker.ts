@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import vinext from "vinext/server/fetch-handler"
 import { withPageCache } from "./ve/core/page-cache"
 import { probeNotFound } from "./lib/fast-404"
@@ -19,6 +20,9 @@ export default {
     if (probe) return probe
     const redirect = siteRedirect(request)
     if (redirect) return redirect
+    // In development the build id is fixed when the dev server starts, so a cached page would outlive code edits and
+    // hydrate against newer client code (a hydration mismatch). Always render there; deploys get a new build id.
+    if (import.meta.env.DEV) return app.fetch(request, env, ctx)
     return withPageCache(request, env, ctx, (r) => app.fetch(r, env, ctx), __VE_BUILD__)
   },
 }

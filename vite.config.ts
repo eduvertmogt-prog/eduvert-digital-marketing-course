@@ -16,6 +16,8 @@ const VE_EXCLUDE = [
   "components/motion.tsx",
   "components/count-up.tsx",
   "components/attribution-capture.tsx",
+  // Analytics and ad tracking tags (Google Tag Manager, GA4, Clarity, Meta Pixel).
+  "components/tracking.tsx",
   // The enquiry form sends to the CRM: its fields, wording and validation stay in code.
   "components/contact/contact-form.tsx",
 ];
