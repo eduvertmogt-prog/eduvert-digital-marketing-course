@@ -6,8 +6,8 @@ export { googleRating } from "@/components/google-rating"
 
 export const flagshipFee = programFees.flagship
 
-/** The fee answer worded GST-inclusive first, to match the hero and "Ready to start?" (Variation 2). */
-const feeAnswer = `${flagshipFee.total} including 18% GST (Course fee ${flagshipFee.base} + GST ${flagshipFee.gst}).${
+/** The fee answer gives the GST-inclusive price only, as the hero and "Ready to start?" do. */
+const feeAnswer = `${flagshipFee.total} incl. GST.${
   flagshipFee.emiLabel ? ` ${flagshipFee.emiLabel}.` : ""
 } Ask about the next batch when you book a demo or talk to a counsellor.`
 

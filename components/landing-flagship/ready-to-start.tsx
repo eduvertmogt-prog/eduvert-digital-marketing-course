@@ -5,8 +5,8 @@ import { flagshipFee } from "./landing-data"
 import { CalendarIcon } from "./landing-icons"
 
 /**
- * The close of the flagship ad landing page (Variation 2): the fee shown the same way as the hero (GST-inclusive
- * first) beside the two-step demo form. The id is the sticky demo bar's stop point (FlagshipStickyDemo); the hero
+ * The close of the flagship ad landing page (Variation 2): the fee shown the same way as the hero (the
+ * GST-inclusive price only) beside the two-step demo form. The id is the sticky demo bar's stop point (FlagshipStickyDemo); the hero
  * form keeps id="enquiry", so this second form is the plain inline one.
  */
 export function ReadyToStart() {
@@ -20,22 +20,12 @@ export function ReadyToStart() {
           </div>
 
           <div className="flex w-full max-w-[440px] flex-col gap-4 rounded-eduvert-16 border border-[rgb(36_37_43/0.1)] bg-eduvert-surface-white p-6">
-            <p className="flex flex-col">
+            <p className="flex flex-wrap items-baseline gap-x-2.5">
               <span className="text-[40px] leading-[46px] font-eduvert-700 tracking-[-0.025em] tabular-nums text-eduvert-text-primary" data-ve-fixed="fee">
                 {flagshipFee.total}
               </span>
-              <span className="eduvert-support text-eduvert-text-secondary">(Inclusive of GST)</span>
+              <span className="eduvert-body font-eduvert-600 text-eduvert-text-secondary">incl. GST</span>
             </p>
-            <dl className="flex flex-col gap-1.5 border-t border-eduvert-border-subtle pt-4 eduvert-body">
-              <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-eduvert-text-secondary">GST 18%</dt>
-                <dd className="font-eduvert-600 tabular-nums text-eduvert-text-primary" data-ve-fixed="fee">{flagshipFee.gst}</dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-eduvert-text-secondary">Course fee (excl. GST)</dt>
-                <dd className="font-eduvert-600 tabular-nums text-eduvert-text-primary" data-ve-fixed="fee">{flagshipFee.base}</dd>
-              </div>
-            </dl>
             {flagshipFee.emiLabel ? (
               <p className="inline-flex items-center gap-2 eduvert-support font-eduvert-600 text-eduvert-action-primary" data-ve-fixed="fee">
                 <CalendarIcon size={15} />

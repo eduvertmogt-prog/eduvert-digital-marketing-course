@@ -199,7 +199,7 @@ function focused(slug: Exclude<CourseSlug, "professional-digital-marketing">, op
     checklist: [
       ...content.comparison,
       { question: "How much time should I set aside?", answer: `${duration}. Ask EduVert about the next batch and timetable.` },
-      { question: "What is the total fee?", answer: `${options.fee.total} including 18% GST.` },
+      { question: "What is the total fee?", answer: `${options.fee.total} incl. GST.` },
     ],
     faqs: course.faqs,
     included: course.enquiryPoints,

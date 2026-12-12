@@ -28,19 +28,18 @@ function formatFee(baseAmount: number, emiMonthlyAmount?: number): ProgramFee {
   const gst = inr(gstAmount)
   const total = inr(totalAmount)
   const emiLabel = emiMonthlyAmount === undefined ? null : `EMI available from ${inr(emiMonthlyAmount)}/month`
-  const caption = emiLabel ? `Total ${total} · ${emiLabel}` : `Total ${total}`
-  const detail = emiLabel
-    ? `${base} + 18% GST (${gst}). Total ${total}. ${emiLabel}.`
-    : `${base} + 18% GST (${gst}). Total ${total}.`
+  // Visitors see the GST-inclusive price only, never "price + GST" (EduVert, 12 Dec).
+  const caption = emiLabel ? `${total} incl. GST · ${emiLabel}` : `${total} incl. GST`
+  const detail = emiLabel ? `${total} incl. GST. ${emiLabel}.` : `${total} incl. GST.`
 
   return {
     base,
     gst,
     total,
     totalPaise: totalAmount * 100,
-    note: `+ 18% GST (${gst})`,
+    note: "incl. GST",
     caption,
-    line: `${base} + 18% GST`,
+    line: "incl. GST",
     detail,
     emiLabel,
   }

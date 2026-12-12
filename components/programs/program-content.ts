@@ -5,7 +5,7 @@ export const flagshipCourse: FlagshipCourse = {
   eyebrow: "01 / FLAGSHIP PROGRAM",
   title: "Professional Digital Marketing Program with AI",
   duration: "4 Months · 120+ Hours",
-  fee: programFees.flagship.base,
+  fee: programFees.flagship.total,
   feeNote: programFees.flagship.note,
   feeCaption: programFees.flagship.caption,
   highlightsLabel: "PROGRAM HIGHLIGHTS",
@@ -28,7 +28,7 @@ export const focusedCourses: FocusedCourse[] = [
     title: "Advanced SEO Course",
     tone: "blue",
     duration: "4–5 Weeks",
-    fee: programFees.seo.base,
+    fee: programFees.seo.total,
     feeNote: programFees.seo.note,
     feeCaption: programFees.seo.caption,
     highlights: [
@@ -46,7 +46,7 @@ export const focusedCourses: FocusedCourse[] = [
     title: "SEM & Performance Marketing",
     tone: "white",
     duration: "4–5 Weeks",
-    fee: programFees.sem.base,
+    fee: programFees.sem.total,
     feeNote: programFees.sem.note,
     feeCaption: programFees.sem.caption,
     highlights: [
@@ -64,7 +64,7 @@ export const focusedCourses: FocusedCourse[] = [
     title: "Social Media Marketing",
     tone: "soft-blue",
     duration: "4–5 Weeks",
-    fee: programFees.smm.base,
+    fee: programFees.smm.total,
     feeNote: programFees.smm.note,
     feeCaption: programFees.smm.caption,
     highlights: [
@@ -82,7 +82,7 @@ export const focusedCourses: FocusedCourse[] = [
     title: "Data Analytics with Python & Excel",
     tone: "blue",
     duration: "30 Hours",
-    fee: programFees.data.base,
+    fee: programFees.data.total,
     feeNote: programFees.data.note,
     feeCaption: programFees.data.caption,
     highlights: [

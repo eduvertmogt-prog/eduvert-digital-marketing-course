@@ -21,7 +21,7 @@ export function CtaBand() {
             data-demo-course-label={flagshipBooking.courseLabel}
             className="inline-flex h-12 items-center justify-center gap-2 rounded-eduvert-8 bg-eduvert-surface-white px-6 eduvert-button text-eduvert-action-primary hover:bg-eduvert-tint-blue"
           >
-            Book My Free Demo
+            Start Your Learning Journey
             <ArrowIcon size={18} />
           </a>
           <a href={whatsAppHref} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-eduvert-8 bg-[#176443] px-5 eduvert-button text-eduvert-surface-white hover:bg-[#125137]">

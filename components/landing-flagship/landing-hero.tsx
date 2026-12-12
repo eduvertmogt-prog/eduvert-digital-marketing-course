@@ -36,6 +36,10 @@ export function LandingHero() {
           <GoogleRatingBadge onDark />
 
           <div className="flex flex-col gap-3">
+            {/* Pre-headline naming the course (EduVert, 12 Dec). */}
+            <p className="eduvert-body-large font-eduvert-700 text-balance text-eduvert-action-primary min-[1100px]:text-eduvert-brand-yellow">
+              Professional Digital Marketing Course with AI
+            </p>
             <h1 id="landing-hero-heading" className="eduvert-h1 text-balance text-eduvert-text-primary min-[1100px]:text-white">
               Become a Job-Ready Digital Marketer in 4 Months
             </h1>
@@ -62,7 +66,7 @@ export function LandingHero() {
               data-demo-course-label={flagshipBooking.courseLabel}
               className="inline-flex h-12 items-center gap-2 rounded-eduvert-8 bg-eduvert-action-primary px-6 eduvert-button text-eduvert-surface-white hover:bg-eduvert-action-hover"
             >
-              Book My Free Demo
+              Start Your Learning Journey
               <ArrowIcon size={18} />
             </a>
             <a href={phoneHref} className="inline-flex h-12 items-center gap-2 rounded-eduvert-8 border border-white/40 px-5 eduvert-button text-white hover:bg-white/10">
@@ -96,25 +100,16 @@ export function LandingHero() {
 /** The fee, GST-inclusive first. Amounts come from the fee table the CRM also uses (data-ve-fixed keeps them out of the editor). */
 function HeroFee() {
   return (
-    <div className="grid gap-3 rounded-eduvert-12 border border-eduvert-border-subtle bg-eduvert-surface-white p-4 min-[480px]:grid-cols-[auto_minmax(0,1fr)] min-[480px]:gap-x-8 min-[1100px]:max-w-[560px] min-[1100px]:border-white/20 min-[1100px]:bg-[rgb(20_22_30/0.45)] min-[1100px]:px-5">
-      <p className="flex flex-col">
+    <div className="flex flex-col gap-2 rounded-eduvert-12 border border-eduvert-border-subtle bg-eduvert-surface-white p-4 min-[1100px]:w-fit min-[1100px]:min-w-[360px] min-[1100px]:border-white/20 min-[1100px]:bg-[rgb(20_22_30/0.45)] min-[1100px]:px-5">
+      {/* The GST-inclusive price only, never "price + GST" (EduVert, 12 Dec). */}
+      <p className="flex flex-wrap items-baseline gap-x-2.5">
         <span className="eduvert-h2 font-eduvert-700 tracking-[-0.025em] tabular-nums text-eduvert-text-primary min-[1100px]:text-white" data-ve-fixed="fee">
           {flagshipFee.total}
         </span>
-        <span className="eduvert-support text-eduvert-text-secondary min-[1100px]:text-white/75">(Inclusive of GST)</span>
+        <span className="eduvert-body font-eduvert-600 text-eduvert-text-secondary min-[1100px]:text-white/80">incl. GST</span>
       </p>
-      <dl className="grid content-center gap-1 border-t border-eduvert-border-subtle pt-3 eduvert-support min-[480px]:border-t-0 min-[480px]:border-l min-[480px]:pt-0 min-[480px]:pl-6 min-[1100px]:border-white/20">
-        <div className="flex items-baseline justify-between gap-4">
-          <dt className="text-eduvert-text-secondary min-[1100px]:text-white/75">GST 18%</dt>
-          <dd className="font-eduvert-600 tabular-nums text-eduvert-text-primary min-[1100px]:text-white" data-ve-fixed="fee">{flagshipFee.gst}</dd>
-        </div>
-        <div className="flex items-baseline justify-between gap-4">
-          <dt className="text-eduvert-text-secondary min-[1100px]:text-white/75">Course fee (excl. GST)</dt>
-          <dd className="font-eduvert-600 tabular-nums text-eduvert-text-primary min-[1100px]:text-white" data-ve-fixed="fee">{flagshipFee.base}</dd>
-        </div>
-      </dl>
       {flagshipFee.emiLabel ? (
-        <p className="inline-flex items-center gap-2 eduvert-support font-eduvert-600 text-eduvert-action-primary min-[480px]:col-span-2 min-[1100px]:text-eduvert-brand-yellow" data-ve-fixed="fee">
+        <p className="inline-flex items-center gap-2 eduvert-support font-eduvert-600 text-eduvert-action-primary min-[1100px]:text-eduvert-brand-yellow" data-ve-fixed="fee">
           <CalendarIcon size={15} />
           {flagshipFee.emiLabel}
         </p>

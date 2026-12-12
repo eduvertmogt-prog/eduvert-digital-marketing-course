@@ -13,7 +13,7 @@ export const courseCatalog: Course[] = [
     summary: "4 Months · 120+ Hours · Classroom (Seawoods) & Live Online",
     summaryLines: ["4 Months · 120+ Hours", "Classroom (Seawoods) & Live Online"],
     duration: "4 Months · 120+ Hours",
-    price: programFees.flagship.base,
+    price: programFees.flagship.total,
     priceNote: programFees.flagship.note,
     priceCaption: programFees.flagship.caption,
     highlights: [
@@ -39,7 +39,7 @@ export const courseCatalog: Course[] = [
     duration: "4–5 Weeks",
     description:
       "Learn to improve search visibility through keyword research, website optimization, technical SEO and practical audits.",
-    price: programFees.seo.base,
+    price: programFees.seo.total,
     priceNote: programFees.seo.note,
     priceCaption: programFees.seo.caption,
     highlights: [
@@ -65,7 +65,7 @@ export const courseCatalog: Course[] = [
     duration: "4–5 Weeks",
     description:
       "Learn to create, manage and optimize paid search campaigns using targeting, bidding, tracking and performance analysis.",
-    price: programFees.sem.base,
+    price: programFees.sem.total,
     priceNote: programFees.sem.note,
     priceCaption: programFees.sem.caption,
     highlights: [
@@ -91,7 +91,7 @@ export const courseCatalog: Course[] = [
     duration: "4–5 Weeks",
     description:
       "Develop social media strategies, create engaging content and manage paid campaigns across major platforms.",
-    price: programFees.smm.base,
+    price: programFees.smm.total,
     priceNote: programFees.smm.note,
     priceCaption: programFees.smm.caption,
     highlights: [
@@ -117,7 +117,7 @@ export const courseCatalog: Course[] = [
     duration: "30 Hours",
     description:
       "Build foundational data analysis skills using Python and Excel, from data cleaning to visualization and interpretation.",
-    price: programFees.data.base,
+    price: programFees.data.total,
     priceNote: programFees.data.note,
     priceCaption: programFees.data.caption,
     highlights: [

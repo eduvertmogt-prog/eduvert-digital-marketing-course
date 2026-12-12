@@ -67,7 +67,7 @@ function FocusedCourseCard({ course }: { course: FocusedCourse }) {
         </ul>
         <div className="mt-auto flex flex-col gap-3">
           <p className="eduvert-support font-eduvert-500 text-eduvert-text-secondary">{course.duration}</p>
-          <FeeFigure fee={feeForFocusedCourse(course.id)} showTotal={false} />
+          <FeeFigure fee={feeForFocusedCourse(course.id)} />
           {course.href ? (
             <a href={course.href} target={course.external ? "_blank" : undefined} rel={course.external ? "noopener noreferrer" : undefined} className="inline-flex items-center gap-2 eduvert-button text-eduvert-text-primary">
               View Course <span className="font-eduvert-500 text-eduvert-text-secondary" aria-hidden="true">→</span>

@@ -1,11 +1,11 @@
 import type { LeadFormContent } from "./lead-form"
 
 /** What the lead form says and asks on the Digital Marketing site (eduvert.co). */
-export const ctaLabel = "Book a Free Demo Class"
+export const ctaLabel = "Start Your Learning Journey"
 
 export const leadFormContent: LeadFormContent = {
-  title: "Book Your Free Demo",
-  lede: "Pick a time and we'll set up your demo.",
+  title: "Schedule a Demo Session",
+  lede: "Share your details, and we'll get in touch to schedule your session.",
   consent: "We'll use your details to contact you about your free demo, even if you don't finish the next step.",
   stepTwoTitle: "Almost done.",
   stepTwoLede: "A few details so we can suggest the right course.",

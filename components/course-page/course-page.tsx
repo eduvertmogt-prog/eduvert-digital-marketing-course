@@ -72,13 +72,14 @@ function Hero({ course }: { course: CoursePageData }) {
             ))}
           </ul>
           <div className="flex flex-col gap-3 min-[1100px]:gap-4">
-            <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="text-[28px] leading-[34px] font-eduvert-700 min-[1100px]:text-[34px] min-[1100px]:leading-[40px] tracking-[-0.02em] text-eduvert-text-primary tabular-nums">{course.fee.base}</span>
-              <span className="eduvert-support text-eduvert-text-secondary">
-                {course.fee.note} · Total {course.fee.total}
-                {course.fee.emiLabel ? <> · {course.fee.emiLabel}</> : null}
-              </span>
-            </p>
+            {/* The GST-inclusive price only, never "price + GST" (EduVert, 12 Dec). */}
+            <div className="flex flex-col gap-1 tabular-nums">
+              <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                <span className="text-[28px] leading-[34px] font-eduvert-700 min-[1100px]:text-[34px] min-[1100px]:leading-[40px] tracking-[-0.02em] text-eduvert-text-primary">{course.fee.total}</span>
+                <span className="eduvert-body font-eduvert-600 text-eduvert-text-secondary">incl. GST</span>
+              </p>
+              {course.fee.emiLabel ? <p className="eduvert-support font-eduvert-600 text-eduvert-action-primary">{course.fee.emiLabel}</p> : null}
+            </div>
             <div className="flex flex-col gap-2.5 min-[480px]:flex-row">
               <a
                 href={demoHref}
@@ -86,7 +87,7 @@ function Hero({ course }: { course: CoursePageData }) {
                 data-demo-course-label={course.enquiryLabel}
                 className="course-cta flex h-13 items-center justify-center gap-2 rounded-eduvert-8 bg-eduvert-action-primary px-6 eduvert-button text-eduvert-surface-white hover:bg-eduvert-action-hover"
               >
-                Book My Free Demo
+                Start Your Learning Journey
                 <ArrowIcon />
               </a>
               <a href={phoneHref} className="hidden h-13 min-[1100px]:flex items-center justify-center gap-2 rounded-eduvert-8 border border-eduvert-border-subtle bg-eduvert-surface-white px-5 eduvert-button text-eduvert-text-primary hover:bg-eduvert-tint-soft-blue">
@@ -493,21 +494,14 @@ function Close({ course }: { course: CoursePageData }) {
             <p className="eduvert-body-large max-w-[56ch] text-eduvert-text-secondary">{course.nextBatchNote}</p>
           </div>
 
-          <dl className="grid max-w-[460px] gap-2 rounded-eduvert-16 bg-eduvert-surface-white p-6 tabular-nums">
-            <div className="flex items-baseline justify-between gap-4">
-              <dt className="eduvert-body text-eduvert-text-secondary">Course fee</dt>
-              <dd className="eduvert-h3 font-eduvert-700 text-eduvert-text-primary">{course.fee.base}</dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-4">
-              <dt className="eduvert-body text-eduvert-text-secondary">GST 18%</dt>
-              <dd className="eduvert-body text-eduvert-text-primary">{course.fee.gst}</dd>
-            </div>
-            <div className="mt-1 flex items-baseline justify-between gap-4 border-t border-eduvert-border-subtle pt-3">
-              <dt className="eduvert-body font-eduvert-700 text-eduvert-text-primary">Total</dt>
-              <dd className="eduvert-body font-eduvert-700 text-eduvert-text-primary">{course.fee.total}</dd>
-            </div>
-            {course.fee.emiLabel ? <p className="eduvert-support font-eduvert-600 text-eduvert-action-primary">{course.fee.emiLabel}</p> : null}
-          </dl>
+          <div className="flex max-w-[460px] flex-col gap-1 rounded-eduvert-16 bg-eduvert-surface-white p-6 tabular-nums">
+            <p className="eduvert-body font-eduvert-600 text-eduvert-text-secondary">Course fee</p>
+            <p className="flex flex-wrap items-baseline gap-x-2.5">
+              <span className="eduvert-h3 font-eduvert-700 text-eduvert-text-primary">{course.fee.total}</span>
+              <span className="eduvert-body font-eduvert-600 text-eduvert-text-secondary">incl. GST</span>
+            </p>
+            {course.fee.emiLabel ? <p className="mt-1 eduvert-support font-eduvert-600 text-eduvert-action-primary">{course.fee.emiLabel}</p> : null}
+          </div>
 
           <ul className="grid gap-2.5">
             {course.included.map((item) => (

@@ -18,6 +18,8 @@ const VE_EXCLUDE = [
   "components/attribution-capture.tsx",
   // Analytics and ad tracking tags (Google Tag Manager, GA4, Clarity, Meta Pixel).
   "components/tracking.tsx",
+  // Landing page: lead buttons scroll to the enquiry form instead of opening the pop-up.
+  "components/landing-flagship/scroll-to-enquiry.tsx",
   // The enquiry form sends to the CRM: its fields, wording and validation stay in code.
   "components/contact/contact-form.tsx",
 ];

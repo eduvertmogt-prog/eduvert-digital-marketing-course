@@ -12,6 +12,7 @@ import { LandingFaq } from "@/components/landing-flagship/landing-faq"
 import { LandingHero } from "@/components/landing-flagship/landing-hero"
 import { LandingReviews } from "@/components/landing-flagship/landing-reviews"
 import { ReadyToStart } from "@/components/landing-flagship/ready-to-start"
+import { ScrollToEnquiry } from "@/components/landing-flagship/scroll-to-enquiry"
 import { TrustStrip } from "@/components/landing-flagship/trust-strip"
 import { LandingFooter } from "@/components/landing-footer"
 import { SiteHeader } from "@/components/site-header"
@@ -58,6 +59,8 @@ function ProfessionalDigitalMarketingPage() {
         <ProgramBatches />
         <ReadyToStart />
         <FlagshipStickyDemo />
+        {/* No pop-up form on this page: lead buttons scroll to the enquiry form. */}
+        <ScrollToEnquiry />
       </main>
       <LandingFooter />
     </>

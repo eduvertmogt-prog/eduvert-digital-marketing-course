@@ -52,7 +52,7 @@ export function DemoSteps() {
             data-demo-course-label={flagshipBooking.courseLabel}
             className="inline-flex h-12 items-center justify-center gap-2 rounded-eduvert-8 bg-eduvert-action-primary px-6 eduvert-button text-eduvert-surface-white hover:bg-eduvert-action-hover"
           >
-            Book My Free Demo
+            Start Your Learning Journey
             <ArrowIcon size={18} />
           </a>
           <p className="eduvert-support text-eduvert-text-secondary">

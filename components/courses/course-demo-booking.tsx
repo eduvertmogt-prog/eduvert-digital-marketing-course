@@ -69,7 +69,7 @@ export function StickyCourseDemo({ triggerId, bookingId, courseSlug, courseLabel
   return (
     <div className="course-sticky-demo fixed inset-x-0 z-30 border-t border-eduvert-border-subtle bg-eduvert-surface-white px-4 py-2 min-[1100px]:hidden">
       <div className="mx-auto flex max-w-md">
-        <CourseDemoLink courseSlug={courseSlug} courseLabel={courseLabel} label="Book a Free Demo" />
+        <CourseDemoLink courseSlug={courseSlug} courseLabel={courseLabel} label="Start Your Learning Journey" />
       </div>
     </div>
   )

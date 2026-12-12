@@ -55,7 +55,7 @@ function Hero({ doc, s }: Props) {
         </p>
         <div>
           <ButtonLink href={demoHref} size="course" className="w-full px-5 min-[1100px]:w-fit" {...ve(id(s, "cta"), "button", "Booking button", { max: 28, note: "Opens the free demo booking form." })}>
-            {t(doc, s, "cta", "Book a Free Demo")}
+            {t(doc, s, "cta", "Start Your Learning Journey")}
           </ButtonLink>
         </div>
       </div>
@@ -174,7 +174,7 @@ function Cta({ doc, s }: Props) {
             </p>
           </div>
           <ButtonLink href={demoHref} size="course" className="w-full px-5 min-[1100px]:w-fit" {...ve(id(s, "cta"), "button", "Booking button", { max: 28, note: "Opens the free demo booking form." })}>
-            {t(doc, s, "cta", "Book a Free Demo")}
+            {t(doc, s, "cta", "Start Your Learning Journey")}
           </ButtonLink>
         </div>
       </div>

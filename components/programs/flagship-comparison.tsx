@@ -20,7 +20,7 @@ export const comparisonRows = [
   },
   {
     question: "What is the total fee?",
-    answer: `${programFees.flagship.total} including 18% GST. ${programFees.flagship.emiLabel}.`,
+    answer: `${programFees.flagship.total} incl. GST. ${programFees.flagship.emiLabel}.`,
   },
 ]
 
