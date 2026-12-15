@@ -16,6 +16,7 @@ import { ScrollToEnquiry } from "@/components/landing-flagship/scroll-to-enquiry
 import { TrustStrip } from "@/components/landing-flagship/trust-strip"
 import { LandingFooter } from "@/components/landing-footer"
 import { SiteHeader } from "@/components/site-header"
+import { SyllabusGate } from "@/components/syllabus-gate"
 import { vePage } from "@/ve/core/page"
 import { docForPage, seoOverrides } from "@/ve/core/server"
 import { flagshipToolGroups } from "@/components/tools/tool-catalog"
@@ -61,6 +62,8 @@ function ProfessionalDigitalMarketingPage() {
         <FlagshipStickyDemo />
         {/* No pop-up form on this page: lead buttons scroll to the enquiry form. */}
         <ScrollToEnquiry />
+        {/* "Download syllabus" asks for the enquiry form first, then downloads. */}
+        <SyllabusGate />
       </main>
       <LandingFooter />
     </>

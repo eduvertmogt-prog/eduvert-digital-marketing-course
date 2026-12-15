@@ -78,6 +78,9 @@ const OPEN_EVENT = "eduvert:lead-form"
  * Opens the pop-up, optionally with some answers already chosen (e.g. the course of the page) and a note of what the
  * visitor asked about (e.g. the budget guide's "a yearly budget of about ₹30 L"), which is saved with the enquiry.
  */
+/** Fired on window each time a step is saved (detail: { step }), e.g. to hand over a download after step 1. */
+export const LEAD_SAVED_EVENT = "eduvert:lead-saved"
+
 export function openLeadForm(request: OpenRequest = {}) {
   window.dispatchEvent(new CustomEvent<OpenRequest>(OPEN_EVENT, { detail: request }))
 }
@@ -401,6 +404,7 @@ export function LeadForm({ content, privacyHref, save, mode = "dialog", linkHref
       setMessage(result.error || SAVE_ERROR)
       return
     }
+    window.dispatchEvent(new CustomEvent(LEAD_SAVED_EVENT, { detail: { step } }))
     if (step === 1) return goTo(2)
     // Show the "saved" screen and open WhatsApp in a new tab with the message filled in.
     const url = whatsappUrl(content, values.answers, result.reference)

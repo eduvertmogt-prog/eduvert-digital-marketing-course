@@ -40,6 +40,7 @@ test("the course pages and the ad landing page are served, not redirected", () =
     assert.equal(location(`https://www.eduvert.co${path}?gclid=abc`), null, path)
   }
   assert.equal(location("https://www.eduvert.co/landing/programs/professional-digital-marketing?gclid=abc"), null)
+  assert.equal(location("https://www.eduvert.co/landing/b/programs/professional-digital-marketing?gclid=abc"), null)
 })
 
 test("no redirect hides a page this website serves", () => {

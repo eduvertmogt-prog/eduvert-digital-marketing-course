@@ -84,6 +84,7 @@ const PAGES: { path: string; title: string; group: string }[] = [
   { path: "/", title: "Home page", group: "Main pages" },
   { path: "/programs", title: "Programs", group: "Main pages" },
   { path: "/landing/programs/professional-digital-marketing", title: "Professional Digital Marketing program (ad landing page)", group: "Landing pages" },
+  { path: "/landing/b/programs/professional-digital-marketing", title: "Professional Digital Marketing program (ad landing page, A/B version B: old design)", group: "Landing pages" },
   // The five course pages: one shared design (components/course-page), linked from the main site.
   { path: "/programs/professional-digital-marketing", title: "Professional Digital Marketing program", group: "Course pages" },
   { path: "/seo-course-in-navi-mumbai", title: "SEO course", group: "Course pages" },

@@ -46,7 +46,7 @@ function formFor(opener: Element) {
   return local ?? document.getElementById("enquiry")
 }
 
-function scrollToForm(form: HTMLElement) {
+export function scrollToForm(form: HTMLElement) {
   const header = document.querySelector(".eduvert-site-header")
   const offset = (header?.getBoundingClientRect().height ?? 0) + 16
   const top = form.getBoundingClientRect().top + window.scrollY - offset

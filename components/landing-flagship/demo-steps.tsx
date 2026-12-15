@@ -15,7 +15,7 @@ export function DemoSteps() {
     <section aria-labelledby="demo-steps-heading" className="bg-eduvert-surface-white">
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-10 px-6 py-12 min-[1100px]:items-center min-[1100px]:px-10 min-[1100px]:py-16 min-[1440px]:px-[120px]">
         <div className="flex max-w-[640px] flex-col gap-2 min-[1100px]:items-center min-[1100px]:text-center">
-          <h2 id="demo-steps-heading" className="eduvert-h2 text-balance tracking-[-0.025em] text-eduvert-text-primary">How your free demo works</h2>
+          <h2 id="demo-steps-heading" className="eduvert-h2 text-balance tracking-[-0.025em] text-eduvert-text-primary">How your demo works</h2>
           <p className="eduvert-body-large text-eduvert-text-secondary">No payment and no commitment. Just see how we teach and ask your questions.</p>
         </div>
 

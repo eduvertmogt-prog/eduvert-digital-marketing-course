@@ -1,6 +1,8 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import { demoHref, flagshipProgramHref } from "@/components/site-nav"
+import { SYLLABUS_REQUEST_EVENT } from "@/components/syllabus-gate"
 import { enquiryAttribution } from "@/lib/enquiry-context"
 import { leadFormContent } from "./content"
 import { LeadForm, type Answers, type LeadSaveData, type LeadSaveResult } from "./lead-form"
@@ -58,6 +60,14 @@ export function LeadFormPopUp() {
 }
 
 export function LeadFormInline({ courseSlug }: { courseSlug?: string }) {
+  // A visitor sent here by "Download syllabus" (components/syllabus-gate.tsx): the CRM is told what they asked for.
+  const [note, setNote] = useState("")
+  useEffect(() => {
+    const onSyllabus = () => setNote("Asked to download the syllabus")
+    window.addEventListener(SYLLABUS_REQUEST_EVENT, onSyllabus)
+    return () => window.removeEventListener(SYLLABUS_REQUEST_EVENT, onSyllabus)
+  }, [])
+
   return (
     <LeadForm
       mode="inline"
@@ -65,6 +75,7 @@ export function LeadFormInline({ courseSlug }: { courseSlug?: string }) {
       privacyHref={privacyHref}
       save={saveLead}
       preset={courseSlug && courseValues.has(courseSlug) ? { courses: [courseSlug] } : undefined}
+      note={note}
     />
   )
 }
