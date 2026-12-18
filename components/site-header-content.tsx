@@ -2,8 +2,9 @@
 
 import { usePathname } from "next/navigation"
 import { MobileMenu } from "@/components/mobile-menu"
+import { ProgramsMenu } from "@/components/programs-menu"
 import { phoneDisplay } from "@/components/contact-details"
-import { demoHref, phoneHref, primaryNavigation } from "@/components/site-nav"
+import { coursesHref, demoHref, phoneHref, primaryNavigation } from "@/components/site-nav"
 
 /**
  * `landing`: for lead-generation pages. Logo (not a link), phone and the "Start Your Learning Journey" button only
@@ -22,7 +23,11 @@ export function SiteHeaderContent({ landing = false }: { landing?: boolean }) {
           <img src="/images/eduvert-logo.webp" alt="EduVert" width={1080} height={316} className="h-auto w-[154px]" />
         </a>
         <nav className="hidden items-center gap-0.5 rounded-full border border-eduvert-border-subtle bg-eduvert-surface-white p-1 shadow-[0_8px_28px_rgb(36_37_43/8%)] min-[1100px]:flex" aria-label="Primary">
-          {primaryNavigation.map((item) => (
+          {primaryNavigation.map((item) =>
+            // Programs opens a list of the courses (its own component, so the header's editor ids stay the same).
+            item.href === coursesHref ? (
+              <ProgramsMenu key={item.href} label={item.label} pathname={pathname} />
+            ) : (
             <a
               key={item.href}
               href={item.href}
@@ -32,7 +37,8 @@ export function SiteHeaderContent({ landing = false }: { landing?: boolean }) {
             >
               {item.label}
             </a>
-          ))}
+            ),
+          )}
         </nav>
         <MobileMenu pathname={pathname} />
         <a

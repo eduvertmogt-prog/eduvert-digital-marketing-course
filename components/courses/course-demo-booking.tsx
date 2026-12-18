@@ -19,7 +19,7 @@ interface StickyCourseDemoProps extends Omit<CourseDemoLinkProps, "id" | "veAttr
   bookingId: string
 }
 
-export function CourseDemoLink({ id, courseSlug, courseLabel, label = "Book a Demo Session", veAttrs }: CourseDemoLinkProps) {
+export function CourseDemoLink({ id, courseSlug, courseLabel, label = "Start Your Learning Journey", veAttrs }: CourseDemoLinkProps) {
   return (
     <ButtonLink
       id={id}

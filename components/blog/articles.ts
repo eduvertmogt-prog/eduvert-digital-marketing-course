@@ -16002,6 +16002,11 @@ export function getArticle(slug: string) {
   return articles.find((article) => article.slug === slug)
 }
 
+/** Every coded article's address and publishing date, for the sitemap. */
+export function getArticleSitemapEntries() {
+  return articles.map((article) => ({ slug: article.slug, publishedOn: article.publishedOn }))
+}
+
 export function getArticleSlugs() {
   return articles.map((article) => article.slug)
 }

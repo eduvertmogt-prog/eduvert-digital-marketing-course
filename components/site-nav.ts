@@ -44,6 +44,15 @@ export const primaryNavigation: NavItem[] = [
   { href: contactHref, label: "Contact" },
 ]
 
+/** The courses under "Programs" in the header (components/programs-menu.tsx), with how long each one runs. */
+export const programNavigation: (NavItem & { detail: string })[] = [
+  { href: flagshipProgramHref, label: "Professional Digital Marketing Program with AI", detail: "Flagship program · 4 months" },
+  { href: seoCourseHref, label: "Advanced SEO Course", detail: "Focused course · 4–5 weeks" },
+  { href: semCourseHref, label: "SEM & Performance Marketing", detail: "Focused course · 4–5 weeks" },
+  { href: smmCourseHref, label: "Social Media Marketing", detail: "Focused course · 4–5 weeks" },
+  { href: dataCourseHref, label: "Data Analytics with Python & Excel", detail: "Focused course · 30 hours" },
+]
+
 interface NavItem {
   href: string
   label: string

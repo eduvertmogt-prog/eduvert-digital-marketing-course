@@ -1,7 +1,8 @@
 "use client"
 
 import { useId, useRef, useState } from "react"
-import { demoHref, primaryNavigation } from "@/components/site-nav"
+import { MobileProgramsAccordion } from "@/components/programs-menu"
+import { coursesHref, demoHref, primaryNavigation } from "@/components/site-nav"
 
 const mobileNavigation = [{ href: "/", label: "Home" }, ...primaryNavigation]
 
@@ -49,6 +50,10 @@ export function MobileMenu({ pathname }: { pathname: string | null }) {
         <ul className="divide-y divide-eduvert-border-subtle border-b border-eduvert-border-subtle">
           {mobileNavigation.map((item) => (
             <li key={item.href}>
+              {/* Programs opens and closes the list of courses (its own component, so the menu's editor ids stay the same). */}
+              {item.href === coursesHref ? (
+                <MobileProgramsAccordion label={item.label} pathname={pathname} onNavigate={closeMenu} />
+              ) : (
               <a
                 href={item.href}
                 aria-current={pathname === item.href ? "page" : undefined}
@@ -58,6 +63,7 @@ export function MobileMenu({ pathname }: { pathname: string | null }) {
               >
                 {item.label}
               </a>
+              )}
             </li>
           ))}
         </ul>

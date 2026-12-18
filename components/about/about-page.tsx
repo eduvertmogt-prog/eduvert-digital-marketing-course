@@ -48,7 +48,7 @@ function Practice() {
     <section aria-labelledby="practice-heading" className="bg-eduvert-surface-white">
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-6 py-10 min-[1100px]:px-10 min-[1100px]:py-16 min-[1440px]:px-[120px]">
         <h2 id="practice-heading" className="eduvert-h2 tracking-[-0.025em] text-eduvert-text-primary">
-          Learn. Explore. Apply.
+          Learn. Explore. Grow.
         </h2>
         <ol className="grid gap-6 min-[1100px]:grid-cols-3">
           {practiceSteps.map((step) => (
@@ -159,7 +159,7 @@ function TeamCta() {
 const practiceSteps = [
   { number: "01", title: "Learn", detail: "Understand the concepts and tools behind the work." },
   { number: "02", title: "Explore", detail: "Work through guided exercises and practical assignments." },
-  { number: "03", title: "Apply", detail: "Use what you’ve learned to plan, build, or analyse a project." },
+  { number: "03", title: "Grow", detail: "Use what you’ve learned to plan, build, or analyse a project, and keep building your skills." },
 ]
 
 const differences = [

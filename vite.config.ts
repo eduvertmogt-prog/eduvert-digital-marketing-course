@@ -22,6 +22,8 @@ const VE_EXCLUDE = [
   "components/landing-flagship/scroll-to-enquiry.tsx",
   // Both landing pages: "Download syllabus" asks for the enquiry form first.
   "components/syllabus-gate.tsx",
+  // The header's Programs menu: the course list comes from code (components/site-nav.ts programNavigation).
+  "components/programs-menu.tsx",
   // The enquiry form sends to the CRM: its fields, wording and validation stay in code.
   "components/contact/contact-form.tsx",
 ];

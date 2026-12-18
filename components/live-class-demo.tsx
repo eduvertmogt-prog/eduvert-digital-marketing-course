@@ -20,13 +20,13 @@ export function LiveClassDemo() {
           </ul>
         </div>
         <div className="grid min-w-0 gap-4 rounded-eduvert-16 border border-eduvert-border-subtle bg-eduvert-surface-white p-5 sm:p-7">
-          <h3 className="eduvert-h4 text-eduvert-text-primary">Request a Demo Session</h3>
+          <h3 className="eduvert-h4 text-eduvert-text-primary">Start Your Learning Journey</h3>
           <p className="eduvert-body text-eduvert-text-secondary">
             Share your mobile number and EduVert will call you to arrange a session at a time that suits you.
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <ButtonLink href={demoHref} size="course" className="flex-none px-5" data-demo-intent="free_demo">
-              Request a Demo Session
+              Start Your Learning Journey
             </ButtonLink>
             <a href={phoneHref} className="inline-flex min-h-11 items-center eduvert-button text-eduvert-link underline underline-offset-4">Call EduVert</a>
           </div>

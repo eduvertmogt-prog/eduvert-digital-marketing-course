@@ -25,12 +25,13 @@ export function SkillLabHero() {
           Apply what you learn from your first class. In 4 months, run result-driven campaigns, learn how
           to optimise them, and become job-ready, in small batches of 5-8 students with live projects.
         </p>
-        <div className="hero-rise flex gap-3 [--i:0]">
-          <ButtonLink href={liveClassHref}>
-            Book a Demo Session
+        {/* Stacked on narrow phones: "Start Your Learning Journey" needs the full width there. */}
+        <div className="hero-rise flex flex-col gap-3 min-[480px]:flex-row [--i:0]">
+          <ButtonLink href={liveClassHref} size="course" className="whitespace-nowrap px-6 max-[479px]:flex-none">
+            Start Your Learning Journey
             <ArrowUpRight />
           </ButtonLink>
-          <ButtonLink href={coursesHref} variant="secondary">
+          <ButtonLink href={coursesHref} variant="secondary" size="course" className="whitespace-nowrap px-6 max-[479px]:flex-none">
             Explore Courses
           </ButtonLink>
         </div>

@@ -44,7 +44,7 @@ export const focusedCourses: FocusedCourse[] = [
     id: "sem",
     eyebrow: "03 / FOCUSED COURSE",
     title: "SEM & Performance Marketing",
-    tone: "white",
+    tone: "soft-blue",
     duration: "4–5 Weeks",
     fee: programFees.sem.total,
     feeNote: programFees.sem.note,
@@ -356,7 +356,7 @@ export const flagshipQuestions: FaqItem[] = [
 
 export const counsellorActions = {
   demoHref,
-  demoLabel: "Book a Demo Session",
+  demoLabel: "Start Your Learning Journey",
   talkLabel: "Talk to Our Counsellor",
 }
 

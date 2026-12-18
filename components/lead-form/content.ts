@@ -4,7 +4,7 @@ import type { LeadFormContent } from "./lead-form"
 export const ctaLabel = "Start Your Learning Journey"
 
 export const leadFormContent: LeadFormContent = {
-  title: "Schedule a Demo Session",
+  title: "Start Your Learning Journey",
   lede: "Share your details, and we'll get in touch to schedule your session.",
   consent: "We'll use your details to contact you about your free demo, even if you don't finish the next step.",
   stepTwoTitle: "Almost done.",

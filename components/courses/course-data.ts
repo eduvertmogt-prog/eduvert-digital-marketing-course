@@ -144,7 +144,7 @@ export const courses: Course[] = [
         answer: programFees.flagship.detail,
       },
     ],
-    ctaLabel: "Book a Demo Session",
+    ctaLabel: "Start Your Learning Journey",
   },
   {
     slug: "seo-course-in-navi-mumbai",

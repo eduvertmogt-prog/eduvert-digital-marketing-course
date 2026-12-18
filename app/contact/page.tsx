@@ -7,7 +7,7 @@ import { docForPage, seoOverrides } from "@/ve/core/server"
 
 const metadata: Metadata = {
   title: "Contact · EduVert",
-  description: "Ask EduVert about courses, available batches, or booking a demo session in Seawoods, Navi Mumbai.",
+  description: "Ask EduVert about courses, available batches, or starting your learning journey in Seawoods, Navi Mumbai.",
 }
 
 function ContactRoute() {
